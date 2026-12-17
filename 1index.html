@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>
+<title>COIL-D task tracker</title>
+<meta name="claude:search" content="Progress dashboard for COIL-D language annotation tasks: Hindi to Bangla, Maithili, Odia and Santhali translation, Hindi POS NER and transcription. Shows open, awaiting approval and approved assignments by project and person, and accepts pasted new data.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Bengali:wght@600&family=Noto+Sans+Devanagari:wght@600&family=Noto+Sans+Oriya:wght@600&family=Noto+Sans+Ol+Chiki:wght@600&family=Dancing+Script:wght@600&display=swap">
+<style>
+/* layout: header, headline figures, project pipeline cards, attention list, people table */
+:root{--bg:#eef1f7;--card:#fff;--ink:#141b2d;--mute:#59637a;--line:#dce1ec;--accent:#27327a;--on:#fff;
+--ok:#0f7b5f;--rev:#3b73d9;--open:#d98a00;--warn:#a4400f;
+--d:'Bricolage Grotesque',system-ui,sans-serif;--b:'IBM Plex Sans',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1420;--card:#171d2b;--ink:#e9edf7;--mute:#9da8c0;--line:#2a3347;--accent:#aab6ff;--on:#10142a;--ok:#1f9e7c;--rev:#5b8fe8;--open:#c4861a;--warn:#ffa675;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1420;--card:#171d2b;--ink:#e9edf7;--mute:#9da8c0;--line:#2a3347;--accent:#aab6ff;--on:#10142a;--ok:#1f9e7c;--rev:#5b8fe8;--open:#c4861a;--warn:#ffa675;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--b);font-variant-numeric:tabular-nums}
+main{max-width:1160px;margin:0 auto;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+h1{font:800 clamp(26px,5vw,40px)/1.05 var(--d);margin:0}
+h2{font:600 19px var(--d);margin:0 0 10px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end}
+.mute{color:var(--mute)}
+button,select,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+button{cursor:pointer;font-weight:500}
+button.pri{background:var(--accent);color:var(--on);border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi b{display:block;font:800 34px/1.1 var(--d)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.bar{display:flex;gap:2px;height:12px;border-radius:4px;overflow:hidden;background:var(--line)}
+.bar i{display:block;min-width:2px}
+.o{background:var(--open)}.r{background:var(--rev)}.a{background:var(--ok)}
+.projects{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.proj{text-align:left;padding:16px;border-radius:14px;display:grid;gap:8px;align-content:start;font-weight:400}
+.proj[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.glyph{font:600 24px/1.3 'Noto Sans Bengali','Noto Sans Devanagari','Noto Sans Oriya','Noto Sans Ol Chiki',var(--d);color:var(--accent)}
+.proj strong{font:600 16px var(--d)}
+.nums{display:flex;gap:12px;flex-wrap:wrap}
+.flag{color:var(--warn);font-size:12.5px}
+ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:820px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+th button{border:0;background:none;padding:0;color:var(--mute);font-weight:600}
+td .bar{width:110px;height:8px}
+dialog{width:min(720px,94vw);max-height:90vh;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px}
+dialog::backdrop{background:#0008}
+textarea{width:100%;min-height:170px;font:12.5px/1.5 ui-monospace,monospace;background:var(--bg)}
+.sign{justify-self:end;text-align:right;max-width:100%}
+.sign img{display:block;margin-left:auto;max-height:80px;background:#fff;border-radius:6px}
+.script{font:600 34px/1.4 'Dancing Script',cursive}
+.name{border-top:1px solid var(--ink);padding-top:4px;font-weight:600;display:inline-block;min-width:220px}
+@media(max-width:860px){.projects{grid-template-columns:repeat(2,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:540px){.projects{grid-template-columns:1fr}}
+</style>
+<main>
+<header>
+ <div><h1>COIL-D task tracker</h1><div class="mute" id="asof"></div></div>
+ <div class="row"><button id="csv">Copy CSV</button><button id="dl" hidden>Download CSV</button><button class="pri" id="upd">Add new data</button></div>
+</header>
+<div class="mute" id="status" role="status"></div>
+<section class="kpis" id="kpis"></section>
+<section class="card"><h2>Overall pipeline</h2><div id="overall"></div></section>
+<section><h2>Projects <span class="mute" style="font:400 13px var(--b)">select one to filter the people table</span></h2><div class="projects" id="projects"></div></section>
+<section class="card">
+ <h2>People</h2>
+ <div class="row" style="margin-bottom:10px">
+  <input id="q" type="search" placeholder="Search name" aria-label="Search name">
+  <select id="fp" aria-label="Project"></select>
+  <select id="fs" aria-label="Status"><option value="">All statuses</option><option value="open">Has open tasks</option><option value="sub">Awaiting approval</option><option value="stale">Stale (open, idle 14+ days)</option></select>
+ </div>
+ <div class="scroll"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+</section>
+<section class="card"><h2>Points needing attention</h2><ul id="attn"></ul></section>
+<footer class="sign"><div class="mute">Prepared by</div><img id="sigimg" alt="Signature of M K Sharma" hidden><div class="script" id="sigtext">M K Sharma</div><div class="name">M K Sharma</div>
+<div id="sigctl" hidden><label class="mute">Use my signature image <input type="file" id="sigfile" accept="image/png,image/jpeg"></label> <span class="flag" id="sigmsg" role="status"></span></div></footer>
+</main>
+<dialog id="dlg">
+ <h2>Add new data</h2>
+ <p class="mute">Paste the text copied from the workspace People page (project title included), or CSV with the header shown in the AI prompt. Email addresses are not stored.</p>
+ <textarea id="paste" aria-label="New data" placeholder="Translation Hindi - Odia&#10;15 people · click a row&#10;..."></textarea>
+ <p class="row"><label><input type="checkbox" id="replace"> This is the complete list for each project pasted (remove anyone missing)</label></p>
+ <div id="preview" role="status"></div>
+ <div class="row" style="margin-top:12px"><button class="pri" id="check">Check data</button><button class="pri" id="save" hidden>Save for everyone</button><button id="close">Close</button></div>
+ <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+ <p class="mute">Data in another format (screenshot, spreadsheet, message)? Copy this prompt into any AI assistant, add your data below it, then paste its answer above.</p>
+ <div class="row"><button id="prompt">Copy AI prompt</button><button id="undo" hidden>Undo last saved update</button></div>
+ <textarea id="ptext" readonly hidden aria-label="AI prompt"></textarea>
+</dialog>
+<script type="application/json" id="saved">{}</script>
+<script>
+const SOURCE=document.documentElement.outerHTML,HOSTED=!window.claude?.use;
+const SAVED=JSON.parse(document.getElementById("saved").textContent);
+const HEAD="Project,Person,Role,Total,Open,Submitted,Approved,Segments,Words,Last activity";
+const C="Contributor",W="Workspace admin";
+function P(listed,rows){return{listed,people:rows.map(r=>({name:r[0],role:r[7]||C,total:r[1],open:r[2],sub:r[3],appr:r[4],seg:r[5],words:r[6],last:r[8]||""}))}}
+const BASE={
+"Hindi → Bangla":P(13,[["Souravi Halder",58,4,36,18,3417,77160,,"2026-12-17"],["Anansa Roy",60,9,29,22,3738,82645,,"2026-12-17"],["Ishita",50,4,30,16,2822,64228,,"2026-12-17"],["Saloka Sengupta",60,10,31,19,2967,71440,,"2026-12-08"]]),
+"Hindi → Maithili":P(22,[["Mukesh Kumar Yadav",55,6,49,0,4074,94158,,"2026-12-17"],["Saroj Jha",35,33,0,2,3500,null,,""]]),
+"Hindi → Odia":P(15,[["Bigyan Das",25,5,20,0,2078,41455,,"2026-11-30"],["Prakash Kumar Bhuyan",25,4,21,0,1195,23549,,"2026-11-30"],["Dimple Patnaik",1,0,1,0,200,4680,,"2026-08-29"],["Soubhagya Ranjan",1,0,1,0,200,4680,,"2026-08-15"],["Kamala Kanta Pradhan",1,0,1,0,200,3749,,"2026-08-02"],["Shreekanta Sahoo",1,0,1,0,200,3850,,"2026-08-01"]]),
+"Hindi → Santhali":P(6,[["Joysagar",64,6,30,28,5750,121417,,"2026-12-17"],["Ayodhya",63,6,28,29,5650,119061,,"2026-12-17"],["Shekhar Murmu",2,0,2,0,200,3456,,"2026-11-30"],["Manish Kumar Sharma",0,0,0,0,0,0,W],["M. J. Patel",0,0,0,0,0,0,W],["Test User",0,0,0,0,0,0,W]]),
+"Hindi POS NER":P(4,[["Himanshu",3,1,2,0,300,6423,,"2026-12-04"]]),
+"Transcript":P(7,[["Deepti Gupta",12,1,11,0,932,29003,,"2026-11-10"],["Manish Kumar Jaisal",18,8,10,0,1660,67390,,"2026-11-06"],["Anupam Kumari",8,0,8,0,607,21620,,"2026-07-30"],["Souravi Halder",2,2,0,0,162,6764,,"2026-07-03"]])
+};
+const BASEDATE="2026-12-17";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const N=n=>n==null?"—":Number(n).toLocaleString("en-IN");
+const slug=s=>s.toLowerCase().replace(/→/g,"to").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"project";
+function canon(n){n=n.trim().replace(/banla\b/i,"Bangla").replace(/\bbengali\b/i,"Bangla").replace(/^translation\s+/i,"").replace(/\s*(?:->|→|\bto\b|\s-\s|–)\s*/i," → ");
+ const hit=Object.keys(BASE).concat(Object.keys(remote)).find(k=>slug(k)===slug(n));return hit||n}
+const clean=n=>n.replace(/^IIT\s*Patna\s+(Bengali|Bangla|Maithili|Odia|Santhali|Hindi)\s+/i,"").trim();
+const iso=s=>{let m=String(s).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return`${m[3]}-${m[1].padStart(2,"0")}-${m[2].padStart(2,"0")}`;m=String(s).match(/\d{4}-\d{2}-\d{2}/);return m?m[0]:""};
+let sig=SAVED.sig||"",remote=SAVED.projects||{},db=null,dl=null,filter="",sort=["open",-1],pending=null;
+
+function data(){const out={};for(const k in BASE)out[k]={...BASE[k],asOf:BASEDATE};for(const k in remote)out[k]=remote[k];return out}
+function rows(){const d=data(),r=[];for(const k in d)for(const p of d[k].people)r.push({...p,project:k});return r}
+const sum=(a,f)=>a.reduce((s,x)=>s+(x[f]||0),0);
+const asOf=()=>Object.values(data()).map(p=>p.asOf||"").sort().pop();
+const idle=p=>p.last?Math.round((Date.parse(asOf())-Date.parse(p.last))/864e5):null;
+const stale=p=>p.open>0&&idle(p)>=14;
+const day=s=>s?new Date(s+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}):"—";
+const bar=(a,s,o)=>`<div class="bar" role="img" aria-label="${a} approved, ${s} awaiting approval, ${o} open">${[["a",a],["r",s],["o",o]].filter(x=>x[1]>0).map(([c,v])=>`<i class="${c}" style="flex:${+v}" title="${{a:"Approved",r:"Awaiting approval",o:"Open"}[c]}: ${+v}"></i>`).join("")}</div>`;
+const pct=(n,t)=>t?Math.round(n/t*100):0;
+const glyph=k=>/bangla/i.test(k)?"বাংলা":/maithili/i.test(k)?"मैथिली":/odia/i.test(k)?"ଓଡ଼ିଆ":/santhali|santali/i.test(k)?"ᱥᱟᱱᱛᱟᱲᱤ":/pos|ner/i.test(k)?"संज्ञा · NER":/transcri/i.test(k)?"लिप्यंतर":"भाषा";
+
+function render(){
+ const d=data(),all=rows(),t=sum(all,"total"),o=sum(all,"open"),s=sum(all,"sub"),a=sum(all,"appr");
+ $("asof").textContent="Data as of "+day(asOf())+" · "+Object.keys(d).length+" projects";
+ $("kpis").innerHTML=[["o","Open",o,"not yet submitted"],["r","Awaiting approval",s,"submitted, needs review"],["a","Approved",a,pct(a,t)+"% of assignments"],["","Total assignments",t,N(sum(all,"seg"))+" segments · "+N(sum(all,"words"))+" words"]].map(([c,l,v,n])=>`<div class="card kpi"><span>${c?`<span class="dot ${c}"></span>`:""}${l}</span><b>${N(v)}</b><span class="mute">${n}</span></div>`).join("");
+ $("overall").innerHTML=bar(a,s,o)+`<div class="nums mute" style="margin-top:8px"><span><span class="dot a"></span>Approved ${pct(a,t)}%</span><span><span class="dot r"></span>Awaiting approval ${pct(s,t)}%</span><span><span class="dot o"></span>Open ${pct(o,t)}%</span><span>Pending in all: <b>${N(o+s)}</b></span></div>`;
+ const attn=[];let partial=[];
+ $("projects").innerHTML=Object.entries(d).map(([k,p])=>{const r=p.people,t=sum(r,"total"),o=sum(r,"open"),s=sum(r,"sub"),a=sum(r,"appr"),part=p.listed>r.length;
+  if(part)partial.push(`${k} (${r.length} of ${p.listed})`);
+  return`<button class="proj" data-p="${esc(k)}" aria-pressed="${filter===k}"><span class="glyph">${glyph(k)}</span><strong>${esc(k)}</strong>${bar(a,s,o)}<span class="nums"><span>Open <b>${o}</b></span><span>Review <b>${s}</b></span><span>Approved <b>${a}</b></span></span><span class="mute">${pct(s+a,t)}% submitted or approved · ${pct(a,t)}% approved</span>${part?`<span class="flag">Partial data: ${r.length} of ${p.listed} people</span>`:""}</button>`}).join("");
+ const top=Object.entries(d).map(([k,p])=>[k,sum(p.people,"sub"),sum(p.people,"appr")]).sort((x,y)=>y[1]-x[1]);
+ if(s)attn.push(`<b>Review backlog:</b> ${N(s)} submitted assignments await approval. Assign reviewers, starting with ${top.filter(x=>x[1]).slice(0,3).map(x=>esc(x[0])+" ("+x[1]+")").join(", ")}.`);
+ const none=top.filter(x=>x[1]>0&&!x[2]).map(x=>esc(x[0]));if(none.length)attn.push(`<b>No approvals yet:</b> ${none.join(", ")}. Confirm a reviewer is named for each.`);
+ const big=all.filter(p=>p.open).sort((x,y)=>y.open-x.open).slice(0,3);if(big.length)attn.push(`<b>Most open tasks:</b> ${big.map(p=>esc(p.name)+" ("+p.open+", "+esc(p.project)+")").join("; ")}. Agree submission dates with them.`);
+ const st=all.filter(stale);if(st.length)attn.push(`<b>Open and idle 14+ days:</b> ${st.map(p=>esc(p.name)+" ("+p.open+" open, last active "+day(p.last)+")").join("; ")}. Follow up or reassign.`);
+ const miss=all.filter(p=>p.total&&(p.words==null||!p.last));if(miss.length)attn.push(`<b>Incomplete rows:</b> ${miss.map(p=>esc(p.name)).join(", ")} (words or last activity missing). Copy these rows again.`);
+ if(partial.length)attn.push(`<b>Totals cover only the people supplied:</b> ${partial.map(esc).join(", ")}. Add the remaining people before reporting totals.`);
+ $("attn").innerHTML=attn.map(x=>`<li>${x}</li>`).join("")||"<li>Nothing flagged.</li>";
+ const sel=$("fp");sel.innerHTML=`<option value="">All projects</option>`+Object.keys(d).map(k=>`<option ${k===filter?"selected":""}>${esc(k)}</option>`).join("");
+ table();
+}
+function table(){
+ const cols=[["name","Person"],["project","Project"],["total","Total"],["open","Open"],["sub","Review"],["appr","Approved"],["","Progress"],["seg","Segments"],["words","Words"],["last","Last activity"]];
+ $("th").innerHTML="<tr>"+cols.map(([k,l])=>`<th ${sort[0]===k&&k?`aria-sort="${sort[1]>0?"ascending":"descending"}"`:""}>${k?`<button data-s="${k}">${l}${sort[0]===k?(sort[1]>0?" ↑":" ↓"):""}</button>`:l}</th>`).join("")+"</tr>";
+ const q=$("q").value.toLowerCase(),f=$("fs").value;
+ const r=rows().filter(p=>p.total>0&&(!filter||p.project===filter)&&p.name.toLowerCase().includes(q)&&(!f||(f==="open"?p.open>0:f==="sub"?p.sub>0:stale(p))));
+ r.sort((x,y)=>{const a=x[sort[0]]??"",b=y[sort[0]]??"";return(typeof a==="number"&&typeof b==="number"?a-b:String(a).localeCompare(String(b)))*sort[1]});
+ $("tb").innerHTML=r.map(p=>`<tr><td>${esc(p.name)}</td><td class="mute">${esc(p.project)}</td><td>${N(p.total)}</td><td><b>${N(p.open)}</b></td><td>${N(p.sub)}</td><td>${N(p.appr)}</td><td>${bar(+p.appr,+p.sub,+p.open)}</td><td>${N(p.seg)}</td><td>${N(p.words)}</td><td class="${stale(p)?"flag":""}">${day(p.last)}</td></tr>`).join("")||`<tr><td colspan="10" class="mute">No one matches these filters.</td></tr>`;
+}
+function csvCells(line){const c=[];let v="",q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(q){if(ch=='"'&&line[i+1]=='"'){v+='"';i++}else if(ch=='"')q=false;else v+=ch}else if(ch=='"')q=true;else if(ch==','){c.push(v.trim());v=""}else v+=ch}c.push(v.trim());return c}
+function parse(text){
+ const out={},warn=[];const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith("```"));
+ const get=k=>out[k]||(out[k]={listed:0,people:[]});
+ const add=(k,p)=>{if(p.total!==p.open+p.sub+p.appr)warn.push(`${p.name} (${k}): total ${p.total} is not open + submitted + approved (${p.open+p.sub+p.appr}).`);get(k).people.push(p)};
+ const h=lines.findIndex(l=>/^project\s*,\s*person/i.test(l));
+ if(h>=0){for(const l of lines.slice(h+1)){const c=csvCells(l);const n=c.slice(3,7).map(Number);if(c.length<9||!c[0]||!c[1]||n.some(x=>!Number.isFinite(x))){warn.push("Skipped line: "+l);continue}
+   const num=x=>x===""||x==null||!Number.isFinite(+x)?null:+x;
+   add(canon(c[0]),{name:clean(c[1]),role:c[2]||C,total:n[0],open:n[1],sub:n[2],appr:n[3],seg:num(c[7]),words:num(c[8]),last:iso(c[9]||"")})}
+  return{out,warn}}
+ let project="",cand="",name="",role=C;
+ for(const l of lines){
+  const m=l.match(/^(\d+)\s+people\b/i);
+  if(m||/^people on this workspace/i.test(l)){if(cand){project=canon(cand);cand=""}if(m&&project)get(project).listed=+m[1];continue}
+  if(/^(search name|sort by|latest activity|person\s+role)/i.test(l))continue;
+  if(/^\S+@\S+\.\S+$/.test(l)){if(cand){name=cand;cand=""}continue}
+  if(/^(contributor|workspace admin|reviewer|admin)$/i.test(l)){role=l;if(!name&&cand){name=cand;cand=""}continue}
+  const s=l.match(/^(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)(?:\s+(.*))?$/);
+  if(s){if(!name||!project){warn.push("Row without a "+(name?"project title":"name")+" was skipped: "+l)}else{const last=iso(s[7]||""),cut=!s[7]&&+s[1]>0;
+     if(cut)warn.push(`${clean(name)}: the row looks cut off, so words is left blank.`);
+     add(project,{name:clean(name),role,total:+s[1],open:+s[2],sub:+s[3],appr:+s[4],seg:+s[5],words:cut?null:+s[6],last})}
+   name="";role=C;continue}
+  cand=l;
+ }
+ for(const k in out)if(!out[k].people.length)delete out[k];
+ return{out,warn};
+}
+function merge(out,replace){const d=data(),today=new Date().toISOString().slice(0,10),res={};
+ for(const k in out){const old=d[k]||{listed:0,people:[]},map=new Map(replace?[]:old.people.map(p=>[p.name.toLowerCase(),p]));
+  for(const p of out[k].people)map.set(p.name.toLowerCase(),p);
+  const people=[...map.values()],latest=out[k].people.map(p=>p.last).sort().pop();
+  res[k]={name:k,people,listed:Math.max(out[k].listed||old.listed||0,replace?0:people.length),asOf:[latest,old.asOf].filter(Boolean).sort().pop()||today,backup:{people:old.people,listed:old.listed,asOf:old.asOf||today}};}
+ return res}
+function csv(){const q=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+ return[HEAD,...rows().map(p=>[p.project,p.name,p.role,p.total,p.open,p.sub,p.appr,p.seg,p.words,p.last].map(q).join(","))].join("\n")}
+const PROMPT=`Convert the task data I give you below into CSV only (no commentary), with exactly this header:\n${HEAD}\nRules: one row per person per project. Project names such as "Hindi → Bangla", "Hindi → Maithili", "Hindi → Odia", "Hindi → Santhali", "Hindi POS NER", "Transcript". Total = Open + Submitted + Approved. Last activity as YYYY-MM-DD. Leave unknown Segments, Words or Last activity empty. Never guess a number. Do not include email addresses.\n\nMy data:\n`;
+async function copy(text,btn){const was=btn.textContent;try{await navigator.clipboard.writeText(text);btn.textContent="Copied"}catch(e){const a=$("ptext");a.hidden=false;a.value=text;if(!$("dlg").open)$("dlg").showModal();a.select();btn.textContent="Select and copy the text"}setTimeout(()=>btn.textContent=was,2000)}
+
+document.addEventListener("click",e=>{const p=e.target.closest("[data-p]"),s=e.target.closest("[data-s]");
+ if(p){filter=filter===p.dataset.p?"":p.dataset.p;render()}
+ if(s){sort=[s.dataset.s,sort[0]===s.dataset.s?-sort[1]:(/name|project/.test(s.dataset.s)?1:-1)];table()}});
+$("q").oninput=table;$("fs").onchange=table;$("fp").onchange=()=>{filter=$("fp").value;render()};
+$("csv").onclick=e=>copy(csv(),e.target);$("prompt").onclick=e=>copy(PROMPT,e.target);
+$("dl").onclick=()=>dl.save({filename:"coil-d-tasks-"+asOf()+".csv",data:csv()}).catch(()=>{$("status").textContent="Download was not completed. Copy CSV still works."});
+function undoBtn(){$("undo").hidden=!(db&&Object.values(remote).some(p=>p.backup))}
+$("upd").onclick=()=>{undoBtn();$("dlg").showModal()};$("close").onclick=()=>$("dlg").close();
+const reset=()=>{pending=null;$("save").hidden=true;$("preview").textContent=""};
+$("paste").oninput=reset;$("replace").onchange=reset;
+$("check").onclick=()=>{reset();const{out,warn}=parse($("paste").value),ks=Object.keys(out);
+ if(!ks.length){$("preview").innerHTML=`<p class="flag">No rows were read. Include the project title above each block, or use the CSV header from the AI prompt.</p>`+warn.slice(0,6).map(w=>`<div class="flag">${esc(w)}</div>`).join("");return}
+ pending=merge(out,$("replace").checked);const d=data();
+ $("preview").innerHTML=ks.map(k=>{const a=d[k]?.people||[],b=pending[k].people;const f=x=>`${sum(a,x)} → <b>${sum(b,x)}</b>`;return`<div><b>${esc(k)}</b>${d[k]?"":" (new project)"}: ${out[k].people.length} rows read. Open ${f("open")}, review ${f("sub")}, approved ${f("appr")}</div>`}).join("")+warn.slice(0,8).map(w=>`<div class="flag">${esc(w)}</div>`).join("")+(db?"":`<p class="flag">Saving is not available in this view. Sign in to claude.ai and reopen the link.</p>`);
+ $("save").hidden=!db};
+async function write(docs){let ok=true;for(const k in docs){try{await db.doc("projects/"+slug(k)).set(docs[k]);remote[k]=docs[k]}catch(e){ok=false;$("preview").innerHTML=`<p class="flag">${esc(k)} was not saved. You may have view-only access; ask the owner for edit access. (${esc(e.code||e.message)})</p>`;break}}render();undoBtn();return ok}
+$("save").onclick=async()=>{if(!pending)return;const b=$("save");b.disabled=true;if(await write(pending)){reset();$("paste").value="";$("preview").textContent="Saved. Everyone with access now sees the new figures."}b.disabled=false};
+$("undo").onclick=async()=>{const docs={};for(const[k,p]of Object.entries(remote))if(p.backup)docs[k]={name:k,...p.backup};if(await write(docs))$("preview").textContent="Previous figures restored."};
+
+function showSig(){const ok=/^data:image\/(png|jpeg);base64,/.test(sig);$("sigimg").hidden=!ok;$("sigtext").hidden=ok;if(ok)$("sigimg").src=sig}
+$("sigfile").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>300000){$("sigmsg").textContent="Choose an image under 300 KB.";return}
+ const r=new FileReader();r.onload=async()=>{try{if(db)await db.doc("meta/signature").set({image:r.result});sig=r.result;showSig();$("sigmsg").textContent=db?"Saved.":"Added. Download the updated page to keep it."}catch(x){$("sigmsg").textContent="Signature was not saved."}};r.readAsDataURL(f)};
+function hostedSetup(){
+ $("sigctl").hidden=!/[?&]edit\b/.test(location.search)&&location.protocol!=="file:";
+ $("save").textContent="Apply to this page";
+ const b=document.createElement("button");b.textContent="Download updated page";$("save").after(b);
+ b.onclick=()=>{const json=JSON.stringify({sig,projects:remote}).replace(/</g,"\\u003c");
+  const html="<!doctype html>\n"+SOURCE.replace(/(<script type="application\/json" id="saved">)[\s\S]*?(<\/script>)/,(m,a,z)=>a+json+z);
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));a.download="index.html";a.click()};
+ $("save").onclick=()=>{if(!pending)return;Object.assign(remote,pending);render();reset();$("paste").value="";$("preview").textContent="Applied. Download the updated page and upload it over the old one so others see it."};
+ $("dl").hidden=false;$("dl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv()],{type:"text/csv"}));a.download="coil-d-tasks-"+asOf()+".csv";a.click()};
+}
+
+render();showSig();
+(async()=>{if(HOSTED){hostedSetup();$("check").addEventListener("click",()=>{$("save").hidden=!pending;const f=$("preview").lastElementChild;if(pending&&f&&/Saving is not available/.test(f.textContent))f.remove()});return}
+ let user;[db,dl,user]=await Promise.all([claude.use("db"),claude.use("downloads"),claude.use("user")]);
+ if(db){db.doc("meta/signature").onSnapshot(x=>{if(x.exists){sig=x.data().image;showSig()}},()=>{});$("sigctl").hidden=!(await user?.isOwner())}
+ $("dl").hidden=!dl;
+ if(!db){$("status").textContent="Showing the 17 Dec 2026 snapshot. Sign in to claude.ai to see later updates.";return}
+ db.collection("projects").onSnapshot(q=>{remote={};q.docs.forEach(x=>{const v=x.data();if(v&&v.name&&Array.isArray(v.people))remote[v.name]=v});render();undoBtn()},()=>{$("status").textContent="Saved updates could not be loaded. Showing the 17 Dec 2026 snapshot."});
+})();
+</script>
+
+</body></html>
