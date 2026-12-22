@@ -60,13 +60,100 @@ footer{color:var(--muted);font-size:12px;padding:4px 0}
 @media(max-width:480px){main{padding:12px 10px 30px;gap:12px}.hero{padding:20px 14px}.card,details.panel{padding:13px}.kpi{padding:13px 11px}.language-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lang-card{padding:9px}.numbers{gap:7px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
+
+<style>
+.site-nav{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:8px;padding:9px max(20px,calc((100vw - 1320px)/2));flex-wrap:wrap}
+.site-nav button{border-color:transparent;background:transparent;color:var(--muted)}
+.site-nav button[aria-pressed=true]{background:var(--soft);color:var(--accent);border-color:#bbd2ea}
+body[data-view=recordings] .hero-actions{display:none}
+.rec-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.rec-kpi{padding:16px;border-top:4px solid var(--rec-tone,var(--accent))}
+.rec-kpi b{display:block;font-size:clamp(27px,4vw,43px);line-height:1.12;letter-spacing:-.04em;margin:5px 0}
+.rec-langs{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
+.rec-lang{display:grid;gap:5px;text-align:left;color:var(--ink);padding:13px;border-radius:12px}
+.rec-lang[aria-pressed=true]{background:var(--soft);border-color:var(--accent);box-shadow:0 0 0 2px #175d9a25}
+.rec-lang b{font-size:16px}.rec-lang small{color:var(--muted);font-weight:500}
+.rec-track{display:flex;height:11px;background:#e3eaf1;border-radius:7px;overflow:hidden}
+.rec-track i{display:block;height:100%}.rec-done{background:#087d69}.rec-pending{background:#bc760d}.rec-part{background:#386bcc}
+.rec-legend{display:flex;gap:15px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 0}
+.rec-legend span{display:flex;align-items:center;gap:6px}
+.rec-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr);gap:14px}
+.rec-domain{padding:10px 0;border-bottom:1px solid var(--line);display:grid;gap:5px}
+.rec-domain:last-child{border-bottom:0}
+.rec-line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rec-line b{font-size:15px}.rec-line small{color:var(--muted)}
+.rec-scroll{overflow:auto;max-width:100%}
+.rec-table{border-collapse:collapse;width:100%;font-size:13px}
+.rec-table th,.rec-table td{padding:9px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.rec-table th{color:var(--muted);font-size:12px;white-space:nowrap;background:#f5f8fb}
+.rec-table td{overflow-wrap:anywhere}
+.rec-table code{font-size:12px;word-break:break-word}
+.rec-tag{display:inline-block;padding:3px 7px;border-radius:6px;background:#edf3f9;color:#365674;font-size:11px;font-weight:650;white-space:normal}
+.rec-tag.warn{background:#fff1d6;color:#80530e}.rec-tag.good{background:#ddf3eb;color:#08644e}
+.rec-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.rec-actions input{flex:1;min-width:140px}
+.rec-note{font-size:13px;color:var(--muted);margin-top:8px}
+.rec-alert{padding:12px 14px;border-radius:10px;background:#fff7e6;border-left:3px solid #bc760d;color:#694a1b;font-size:13px}
+.rec-audit-status{min-width:155px;font-size:12px}
+@media(max-width:850px){.rec-layout{grid-template-columns:1fr}.rec-kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.rec-langs{grid-template-columns:repeat(2,minmax(0,1fr))}.rec-lang{padding:9px}.site-nav{padding:8px 10px}}
+</style>
 </head>
 <body>
 <header class="hero"><div class="hero-inner">
-<div><div class="eyebrow">COIL-D · Operations</div><h1>Task progress dashboard</h1><p>Data as of <strong>22.12.2026</strong> · PostEditMe snapshot</p></div>
+<div><div class="eyebrow">COIL-D · Operations</div><h1 id="hero-title">Task progress dashboard</h1><p id="hero-meta">Data as of <strong>22.12.2026</strong> · PostEditMe snapshot</p></div>
 <div class="hero-actions"><button id="copy-all">Copy snapshot</button><button id="export">Download CSV</button></div>
 </div></header>
-<main>
+<nav class="site-nav" aria-label="Dashboard views"><button data-site-view="tasks" aria-pressed="true">Translation &amp; annotation</button><button data-site-view="recordings" aria-pressed="false">Speech recordings</button></nav>
+
+<main id="recording-view" hidden>
+<section class="rec-kpis" id="rec-kpis" aria-label="Recording summary"></section>
+<details class="panel" open>
+<summary>Language readiness</summary>
+<div class="rec-actions"><button class="copy" data-rec-copy="summary">Copy summary</button></div>
+<p class="muted">Select a language to filter the charts and action lists. Counts use the visible uploaded-batch rows.</p>
+<div class="rec-langs" id="rec-langs"></div>
+</details>
+<div class="rec-layout">
+<section class="card">
+<div class="section-head"><div><h2>Domain recording progress</h2><p class="muted" id="rec-scope-label"></p></div><button class="copy" data-rec-copy="domains">Copy</button></div>
+<div class="rec-legend"><span><i class="dot rec-done"></i>Recorded</span><span><i class="dot rec-pending"></i>Pending</span></div>
+<div id="rec-domains"></div>
+</section>
+<section class="card">
+<div class="section-head"><h2>Coverage checks</h2><button class="copy" data-rec-copy="checks">Copy</button></div>
+<div id="rec-checks"></div>
+</section>
+</div>
+<details class="panel" open>
+<summary>Pending uploaded batches</summary>
+<div class="rec-actions"><label for="rec-domain">Domain</label><select id="rec-domain"></select><input id="rec-search" type="search" placeholder="Find a batch or folder ID" aria-label="Search pending batches"><button class="copy" data-rec-copy="pending">Copy</button><button class="copy" id="rec-pending-csv">Download CSV</button></div>
+<p class="muted">These batches already appear in Dhravani. Finish recording the pending sentences and validate the audio. Avoid uploading duplicates.</p>
+<div class="rec-scroll"><table class="rec-table"><thead><tr><th>Language</th><th>Domain</th><th>Batch / folder</th><th>Recorded</th><th>Pending</th></tr></thead><tbody id="rec-pending"></tbody></table></div>
+</details>
+<details class="panel">
+<summary>Source-script upload checklist</summary>
+<div class="rec-actions"><button class="copy" data-rec-copy="sources">Copy</button><button class="copy" id="rec-source-csv">Download CSV</button></div>
+<p class="muted">Reference slots are matched across the five IIT Patna languages. Export the translated, reviewed and validated file from PostEditMe, then check the Dhravani batch contents before uploading. Domain labels alone cannot prove a script match.</p>
+<div class="rec-actions"><label for="rec-source-domain">Domain</label><select id="rec-source-domain"></select><input id="rec-source-search" type="search" placeholder="Search source or split" aria-label="Search source checklist"></div>
+<div class="rec-scroll"><table class="rec-table"><thead><tr><th>Language</th><th>Domain</th><th>Reference source</th><th>Split</th><th>Evidence / next action</th></tr></thead><tbody id="rec-sources"></tbody></table></div>
+<div class="rec-actions"><button class="copy" id="rec-prev">Previous</button><span class="muted" id="rec-page"></span><button class="copy" id="rec-next">Next</button></div>
+<p class="rec-note">Education uses IDX 0 for the eight listed courses. Home science appears as an extra example and is outside that eight-course list. Governance references were labelled IIT Delhi, so confirm IIT Patna ownership. The listed judiciary splits need voice-slot confirmation.</p>
+</details>
+<details class="panel">
+<summary>Upload and validation guidance</summary>
+<ol>
+<li>Confirm the same source and split in each language. Use the validated translation from PostEditMe.</li>
+<li>Check whether the source is already uploaded in Dhravani. Match the text and split, not just the domain or batch number.</li>
+<li>Upload only missing validated scripts. Assign recorders and complete the pending sentences in existing batches.</li>
+<li>Review audio and accepted takes. Judiciary needs two male and two female slots. The brief identifies two female slots as pending and describes the existing male voice as tentative.</li>
+</ol>
+<p class="rec-note">The supplied Hindi and Odia statistics show zero recordings. Their batch-level lists were not supplied, so their exact missing uploads remain unverified. The dashboard does not upload or synchronize files.</p>
+</details>
+<footer>COIL-D · Dhravani supplied snapshot · Recording counts are sentence counts, excluding extra takes.</footer>
+</main>
+
+<main id="translation-view">
 <section aria-label="Overall current summary" class="kpis" id="kpis"></section>
 <details class="panel" open><summary>Language overview</summary>
 <button class="copy panel-copy" data-copy="languages">Copy</button>
@@ -204,4 +291,91 @@ $("export").onclick=()=>{let a=document.createElement("a");a.href=URL.createObje
 kpis();coverage();render();
 })();
 </script>
+
+<script type="application/json" id="rec-data">{"rows":[{"lang":"Bengali","domain":"Education","name":"BAN_BM1_EDU_11-20_0004","id":"599","total":90,"recorded":0,"pending":90},{"lang":"Bengali","domain":"Education","name":"BAN_BM1_EDU_11-20_0003","id":"598","total":90,"recorded":0,"pending":90},{"lang":"Bengali","domain":"Education","name":"BAN_BM1_EDU_11-20_0002","id":"495","total":90,"recorded":90,"pending":0},{"lang":"Bengali","domain":"Education","name":"BAN_BM1_EDU_11-20_0001","id":"490","total":90,"recorded":90,"pending":0},{"lang":"Bengali","domain":"Science & Technology","name":"BAN_BM1_SNT_11-20_0004","id":"439","total":30,"recorded":0,"pending":30},{"lang":"Bengali","domain":"Science & Technology","name":"BAN_BM1_SNT_11-20_0003","id":"438","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Science & Technology","name":"BAN_BM1_SNT_11-20_0002","id":"437","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Science & Technology","name":"BAN_BM1_SNT_11-20_0001","id":"436","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Healthcare","name":"BAN_BM1_HLT_11-20_0004","id":"413","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Healthcare","name":"BAN_BM1_HLT_11-20_0003","id":"412","total":30,"recorded":0,"pending":30},{"lang":"Bengali","domain":"Healthcare","name":"BAN_BM1_HLT_11-20_0002","id":"411","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Healthcare","name":"BAN_BM1_HLT_11-20_0001","id":"410","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Climate","name":"BAN_BM1_CLI_11-20_0004","id":"383","total":30,"recorded":0,"pending":30},{"lang":"Bengali","domain":"Climate","name":"BAN_BM1_CLI_11-20_0003","id":"382","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Climate","name":"BAN_BM1_CLI_11-20_0002","id":"381","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Climate","name":"BAN_BM1_CLI_11-20_0001","id":"378","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Tourism","name":"BAN_BM1_TOU_11-20_0004","id":"315","total":30,"recorded":0,"pending":30},{"lang":"Bengali","domain":"Tourism","name":"BAN_BM1_TOU_11-20_0003","id":"314","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Tourism","name":"BAN_BM1_TOU_11-20_0002","id":"313","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Tourism","name":"BAN_BM1_TOU_11-20_0001","id":"312","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Agriculture","name":"BAN_BM1_AGR_11-20_0004","id":"311","total":30,"recorded":0,"pending":30},{"lang":"Bengali","domain":"Agriculture","name":"BAN_BM1_AGR_11-20_0003","id":"310","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Agriculture","name":"BAN_BM1_AGR_11-20_0002","id":"309","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Agriculture","name":"BAN_BM1_AGR_11-20_0001","id":"308","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Judiciary","name":"BAN_BM1_JUD_11-20_0004","id":"271","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Judiciary","name":"BAN_BM1_JUD_11-20_0003","id":"270","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Judiciary","name":"BAN_BM1_JUD_11-20_0002","id":"269","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Judiciary","name":"BAN_BM1_JUD_11-20_0001","id":"268","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Governance & Policy","name":"Governance","id":"101","total":30,"recorded":30,"pending":0},{"lang":"Maithili","domain":"Healthcare","name":"MAI_BM1_HTL_11-20_0004","id":"656","total":30,"recorded":0,"pending":30},{"lang":"Maithili","domain":"Healthcare","name":"MAI_BM1_HTL_11-20_0003","id":"655","total":30,"recorded":0,"pending":30},{"lang":"Maithili","domain":"Healthcare","name":"MAI_BM1_HTL_11-20_0002","id":"654","total":30,"recorded":30,"pending":0},{"lang":"Maithili","domain":"Healthcare","name":"MAI_BM1_HTL_11-20_0001","id":"653","total":30,"recorded":30,"pending":0},{"lang":"Maithili","domain":"Climate","name":"MAI_BM1_CLI_11-20_0001","id":"578","total":30,"recorded":30,"pending":0},{"lang":"Maithili","domain":"Education","name":"MAI_BM1_EDU_11-20_0002","id":"494","total":90,"recorded":90,"pending":0},{"lang":"Maithili","domain":"Education","name":"MAI_BM1_EDU_11-20_0001","id":"493","total":90,"recorded":90,"pending":0},{"lang":"Maithili","domain":"Tourism","name":"MAI_BM1_TOU_11-20_0004","id":"444","total":30,"recorded":0,"pending":30},{"lang":"Maithili","domain":"Tourism","name":"MAI_BM1_TOU_11-20_0003","id":"443","total":30,"recorded":0,"pending":30},{"lang":"Maithili","domain":"Tourism","name":"MAI_BM1_TOU_11-20_0002","id":"442","total":30,"recorded":30,"pending":0},{"lang":"Maithili","domain":"Tourism","name":"MAI_BM1_TOU_11-20_0001","id":"441","total":30,"recorded":30,"pending":0},{"lang":"Maithili","domain":"Agriculture","name":"MAI_BM1_AGR_11-20_0004","id":"435","total":30,"recorded":0,"pending":30},{"lang":"Maithili","domain":"Agriculture","name":"MAI_BM1_AGR_11-20_0003","id":"434","total":30,"recorded":0,"pending":30},{"lang":"Maithili","domain":"Agriculture","name":"MAI_BM1_AGR_11-20_0002","id":"408","total":30,"recorded":30,"pending":0},{"lang":"Maithili","domain":"Agriculture","name":"MAI_BM1_AGR_11-20_0001","id":"397","total":30,"recorded":30,"pending":0},{"lang":"Maithili","domain":"Governance & Policy","name":"Governance","id":"105","total":30,"recorded":30,"pending":0},{"lang":"Santhali (Bengali)","domain":"Climate","name":"SAT_BM1_CLI_11-20_0004","id":"597","total":30,"recorded":0,"pending":30},{"lang":"Santhali (Bengali)","domain":"Climate","name":"SAT_BM1_CLI_11-20_0003","id":"596","total":30,"recorded":0,"pending":30},{"lang":"Santhali (Bengali)","domain":"Climate","name":"SAT_BM1_CLI_11-20_0002","id":"595","total":30,"recorded":0,"pending":30},{"lang":"Santhali (Bengali)","domain":"Climate","name":"SAT_BM1_CLI_11-20_0001","id":"594","total":30,"recorded":30,"pending":0},{"lang":"Santhali (Bengali)","domain":"Agriculture","name":"SAT_BM1_AGR_11-20_0004","id":"564","total":30,"recorded":0,"pending":30},{"lang":"Santhali (Bengali)","domain":"Agriculture","name":"SAT_BM1_AGR_11-20_0003","id":"563","total":30,"recorded":0,"pending":30},{"lang":"Santhali (Bengali)","domain":"Agriculture","name":"SAT_BM1_AGR_11-20_0002","id":"562","total":30,"recorded":30,"pending":0},{"lang":"Santhali (Bengali)","domain":"Agriculture","name":"SAT_BM1_AGR_11-20_0001","id":"561","total":30,"recorded":30,"pending":0},{"lang":"Santhali (Bengali)","domain":"Tourism","name":"SAT_BM1_TOU_11-20_0004","id":"560","total":30,"recorded":0,"pending":30},{"lang":"Santhali (Bengali)","domain":"Tourism","name":"SAT_BM1_TOU_11-20_0003","id":"559","total":30,"recorded":0,"pending":30},{"lang":"Santhali (Bengali)","domain":"Tourism","name":"SAT_BM1_TOU_11-20_0002","id":"558","total":30,"recorded":30,"pending":0},{"lang":"Santhali (Bengali)","domain":"Tourism","name":"SAT_BM1_TOU_11-20_0001","id":"557","total":30,"recorded":30,"pending":0},{"lang":"Santhali (Bengali)","domain":"Education","name":"SAT_BM1_EDU_11-20_0004","id":"556","total":90,"recorded":0,"pending":90},{"lang":"Santhali (Bengali)","domain":"Education","name":"SAT_BM1_EDU_11-20_0003","id":"554","total":90,"recorded":0,"pending":90},{"lang":"Santhali (Bengali)","domain":"Education","name":"SAT_BM1_EDU_11-20_0002","id":"553","total":90,"recorded":71,"pending":19},{"lang":"Santhali (Bengali)","domain":"Education","name":"SAT_BM1_EDU_11-20_0001","id":"552","total":90,"recorded":90,"pending":0},{"lang":"Santhali (Bengali)","domain":"Governance & Policy","name":"Governance","id":"113","total":30,"recorded":30,"pending":0}],"slots":[{"domain":"Education","title":"V2F history / Social Studies History","split":"IDX 0","note":"First file of each course; verify the exact validated filename."},{"domain":"Education","title":"NCERT Geography part 1","split":"IDX 0","note":"First file of each course; verify the exact validated filename."},{"domain":"Education","title":"EDU NCERT CHEM part 1 · Correction Chem P1 merged splits","split":"IDX 0","note":"First file of each course; verify the exact validated filename."},{"domain":"Education","title":"EDU NCERT PHY part 1 · Correction Phy P1 parts","split":"IDX 0","note":"First file of each course; verify the exact validated filename."},{"domain":"Education","title":"EDU NCERT BIO part 1 · Correction BIO P1 merged parts","split":"IDX 0","note":"First file of each course; verify the exact validated filename."},{"domain":"Education","title":"EDU NCERT Art and Culture part 1 · validated splits","split":"IDX 0","note":"First file of each course; verify the exact validated filename."},{"domain":"Education","title":"EDU NCERT Sociology part 1","split":"IDX 0","note":"First file of each course; verify the exact validated filename."},{"domain":"Education","title":"EDU NCERT PolScience part 1","split":"IDX 0","note":"First file of each course; verify the exact validated filename."},{"domain":"Governance & Policy","title":"Ministry of Parliamentary Affairs 2024–25","split":"IDX 0","note":"Reference labels this domain IIT Delhi; confirm IIT Patna ownership."},{"domain":"Governance & Policy","title":"Annual Report 2022–23 NCERT","split":"IDX 0","note":"Reference labels this domain IIT Delhi; confirm IIT Patna ownership."},{"domain":"Governance & Policy","title":"Budget Speech 2025–26","split":"IDX 0","note":"Reference labels this domain IIT Delhi; confirm IIT Patna ownership."},{"domain":"Governance & Policy","title":"Information Bulletin Centre–State Relations 2018","split":"IDX 0","note":"Reference labels this domain IIT Delhi; confirm IIT Patna ownership."},{"domain":"Governance & Policy","title":"Simultaneous Elections 2018 Hindi","split":"IDX 0","note":"Reference labels this domain IIT Delhi; confirm IIT Patna ownership."},{"domain":"Governance & Policy","title":"Sanitation for All 2015 Hindi Report","split":"IDX 0","note":"Reference labels this domain IIT Delhi; confirm IIT Patna ownership."},{"domain":"Governance & Policy","title":"Information Bulletin Digital Payment Hindi","split":"IDX 0","note":"Reference labels this domain IIT Delhi; confirm IIT Patna ownership."},{"domain":"Governance & Policy","title":"Railway Budget 2011–12","split":"IDX 0","note":"Reference labels this domain IIT Delhi; confirm IIT Patna ownership."},{"domain":"Governance & Policy","title":"Health & Family Welfare Report 2023","split":"IDX 0","note":"Reference labels this domain IIT Delhi; confirm IIT Patna ownership."},{"domain":"Governance & Policy","title":"GOV MoE Annual Report 2024–25 part 2","split":"IDX 0","note":"Reference labels this domain IIT Delhi; confirm IIT Patna ownership."},{"domain":"Tourism","title":"Tourism tour part 1","split":"IDX 0","note":""},{"domain":"Tourism","title":"Tourism tour part 1","split":"IDX 1","note":""},{"domain":"Tourism","title":"Tourism tour part 1","split":"IDX 2","note":""},{"domain":"Tourism","title":"TOURISM Tourism v2 updated splits","split":"IDX 0","note":""},{"domain":"Tourism","title":"TOURISM Tourism v2 updated splits","split":"IDX 1","note":""},{"domain":"Agriculture","title":"Agriculture P1 raw 5k","split":"IDX 0","note":""},{"domain":"Agriculture","title":"Agriculture P1 raw 5k","split":"IDX 1","note":""},{"domain":"Agriculture","title":"Agriculture P1 raw 5k","split":"IDX 2","note":""},{"domain":"Agriculture","title":"Agriculture CPart II · Agri 2 validated","split":"IDX 0","note":""},{"domain":"Agriculture","title":"Agriculture CPart II · Agri 2 validated","split":"IDX 1","note":""},{"domain":"Healthcare","title":"Physical Health part 1 · PH split","split":"IDX 0","note":""},{"domain":"Healthcare","title":"Physical Health part 1 · PH split","split":"IDX 1","note":""},{"domain":"Healthcare","title":"Health awareness part 1 · AWR split","split":"IDX 0","note":""},{"domain":"Healthcare","title":"HLT validated 9128 split","split":"IDX 0","note":""},{"domain":"Climate","title":"Climate Part 1 · cleaned dataset new bucket rules · parts dc","split":"IDX 0","note":"Verify the exact split identifier in PostEditMe."},{"domain":"Climate","title":"Climate Part 1 · cleaned dataset new bucket rules · parts dc","split":"IDX 1","note":"Verify the exact split identifier in PostEditMe."},{"domain":"Climate","title":"Climate Part 1 · cleaned dataset new bucket rules · parts ac","split":"IDX 2","note":"Verify the exact split identifier in PostEditMe."},{"domain":"Climate","title":"Climate Part 1 · cleaned dataset new bucket rules · parts ad","split":"IDX 3","note":"Verify the exact split identifier in PostEditMe."},{"domain":"Science & Technology","title":"SnT AGR1399 · Science Tech Agriculture validated","split":"IDX 0","note":""},{"domain":"Science & Technology","title":"SnT BIO1400 · Science Tech Biology validated","split":"IDX 0","note":""},{"domain":"Science & Technology","title":"Physics part 1 · Physics split part","split":"IDX 0","note":""},{"domain":"Science & Technology","title":"SnT Medical 1400 · Science Tech Medical validated","split":"IDX 0","note":""},{"domain":"Judiciary","title":"V2F JudiciaryData 15-01-2025 · COIL-D JudiciaryData VF2 split","split":"IDX 17","note":"Confirm voice slot. Two female slots pending per brief; earlier male voice is unverified."},{"domain":"Judiciary","title":"V2F JudiciaryData 15-01-2025 · COIL-D JudiciaryData VF2 split","split":"IDX 14","note":"Confirm voice slot. Two female slots pending per brief; earlier male voice is unverified."},{"domain":"Judiciary","title":"V2F JudiciaryData 15-01-2025 · COIL-D JudiciaryData VF2 split","split":"IDX 10","note":"Confirm voice slot. Two female slots pending per brief; earlier male voice is unverified."},{"domain":"Judiciary","title":"V2F JudiciaryData 15-01-2025 · COIL-D JudiciaryData VF2 split","split":"IDX 20","note":"Confirm voice slot. Two female slots pending per brief; earlier male voice is unverified."}],"languages":["Bengali","Hindi","Maithili","Santhali (Bengali)","Odia"],"domains":["Education","Governance & Policy","Tourism","Agriculture","Healthcare","Climate","Science & Technology","Judiciary"],"stats":{"Bengali":{"available":1990,"recorded":894,"rows":true},"Hindi":{"available":15,"recorded":0,"rows":false},"Maithili":{"available":1155,"recorded":450,"rows":true},"Santhali (Bengali)":{"available":1380,"recorded":373,"rows":true},"Odia":{"available":10,"recorded":0,"rows":false}}}</script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id),D=JSON.parse($("rec-data").textContent),R=D.rows,S=D.slots,L=D.languages,domains=D.domains;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let lang="",page=0;const pageSize=25;
+const total=(rs,k)=>rs.reduce((a,r)=>a+r[k],0);
+const scopeRows=()=>R.filter(r=>!lang||r.lang===lang);
+const fmt=n=>Number(n).toLocaleString("en-IN");
+const opt=xs=>xs.map(x=>'<option value="'+esc(x)+'">'+esc(x||"All domains")+'</option>').join("");
+$("rec-domain").innerHTML=opt(["",...domains]);$("rec-source-domain").innerHTML=opt(["",...domains]);
+function track(done,pending,max){return '<div class="rec-track" role="img" aria-label="'+done+' recorded, '+pending+' pending"><i class="rec-done" style="width:'+(100*done/Math.max(1,max))+'%"></i><i class="rec-pending" style="width:'+(100*pending/Math.max(1,max))+'%"></i></div>'}
+function summary(){
+ const t=total(R,"total"),done=total(R,"recorded"),pending=total(R,"pending"),open=R.filter(r=>r.pending>0).length;
+ $("rec-kpis").innerHTML=[["Listed prompts",t,"62 uploaded batches","#315779"],["Recorded",done,"From visible batch rows","#087d69"],["Pending",pending,open+" incomplete batches","#bc760d"],["Source checks",S.length*L.length,S.length+" reference slots × 5 languages","#386bcc"]].map(([n,v,note,c])=>'<article class="card rec-kpi" style="--rec-tone:'+c+'"><span class="muted">'+n+'</span><b>'+fmt(v)+'</b><span class="muted">'+note+'</span></article>').join("");
+ $("rec-langs").innerHTML=['<button class="rec-lang" data-rec-lang="" aria-pressed="'+(!lang)+'"><b>All languages</b><strong>'+fmt(t)+'</strong>'+track(done,pending,t)+'<small>'+fmt(done)+' recorded · '+fmt(pending)+' pending</small></button>',...L.map(l=>{
+  let rs=R.filter(r=>r.lang===l),d=total(rs,"recorded"),p=total(rs,"pending"),n=total(rs,"total"),stat=D.stats[l];
+  return '<button class="rec-lang" data-rec-lang="'+esc(l)+'" aria-pressed="'+(lang===l)+'"><b>'+esc(l)+'</b>'+(rs.length?'<strong>'+fmt(n)+'</strong>'+track(d,p,n)+'<small>'+fmt(d)+' recorded · '+fmt(p)+' pending</small>':'<strong>0</strong><small>Recordings in language summary</small><small>'+stat.available+' available transcripts · batch list not supplied</small>')+'</button>'
+ })].join("");
+}
+function domainView(){
+ let rs=scopeRows();$("rec-scope-label").textContent=lang||"All listed languages";
+ if(!rs.length){$("rec-domains").innerHTML='<p class="rec-alert">No batch-level list supplied for this language. The summary shows zero recordings.</p>';return}
+ let ds=domains.map(d=>({d,rows:rs.filter(r=>r.domain===d)})),max=Math.max(1,...ds.map(x=>total(x.rows,"total")));
+ $("rec-domains").innerHTML=ds.map(({d,rows})=>rows.length?'<div class="rec-domain"><div class="rec-line"><b>'+esc(d)+'</b><small>'+fmt(total(rows,"recorded"))+' recorded · '+fmt(total(rows,"pending"))+' pending</small></div>'+track(total(rows,"recorded"),total(rows,"pending"),max)+'</div>':'<div class="rec-domain"><div class="rec-line"><b>'+esc(d)+'</b><small>No batch shown</small></div></div>').join("");
+}
+function checks(){
+ $("rec-checks").innerHTML='<p class="rec-alert">Batch rows and language totals disagree. Use the row-level counts for this queue until reconciled.</p>'+["Bengali","Maithili","Santhali (Bengali)"].map(l=>{let n=total(R.filter(r=>r.lang===l),"recorded");return '<div class="rec-domain"><b>'+esc(l)+'</b><span class="muted">Batch rows '+n+' · summary '+D.stats[l].recorded+'</span></div>'}).join("")+'<p class="rec-note">Hindi and Odia show 0 recordings in the language summary. Exact missing uploads cannot be established without their batch lists.</p><p class="rec-note">Judiciary needs two male and two female slots. The brief flags two female slots pending. Confirm the existing voice and source-to-slot mapping.</p>';
+}
+function pendingRows(){
+ let d=$("rec-domain").value,q=$("rec-search").value.trim().toLowerCase();
+ return scopeRows().filter(r=>r.pending>0&&(!d||r.domain===d)&&(!q||(r.name+" "+r.id+" "+r.lang).toLowerCase().includes(q))).sort((a,b)=>a.lang.localeCompare(b.lang)||domains.indexOf(a.domain)-domains.indexOf(b.domain)||a.name.localeCompare(b.name));
+}
+function pendingView(){
+ let rs=pendingRows();$("rec-pending").innerHTML=rs.length?rs.map(r=>'<tr><td>'+esc(r.lang)+'</td><td>'+esc(r.domain)+'</td><td><code>'+esc(r.name)+'</code><br><span class="muted">Folder #'+esc(r.id)+'</span></td><td>'+r.recorded+' / '+r.total+'</td><td><span class="rec-tag warn">'+r.pending+' pending</span></td></tr>').join(""):'<tr><td colspan="5">No matching pending batches in the supplied rows.</td></tr>';
+}
+function sourceRows(){
+ let d=$("rec-source-domain").value,q=$("rec-source-search").value.trim().toLowerCase();
+ return (lang?[lang]:L).flatMap(l=>S.map(s=>({...s,lang:l}))).filter(s=>(!d||s.domain===d)&&(!q||(s.title+" "+s.split+" "+s.lang+" "+s.domain).toLowerCase().includes(q)));
+}
+function evidence(s){
+ if(!D.stats[s.lang].rows)return "Batch list not supplied · check upload";
+ return R.some(r=>r.lang===s.lang&&r.domain===s.domain)?"Domain batch exists · match script":"No domain batch shown · check upload";
+}
+function sourceView(){
+ let rs=sourceRows(),pages=Math.max(1,Math.ceil(rs.length/pageSize));page=Math.min(page,pages-1);
+ $("rec-sources").innerHTML=rs.slice(page*pageSize,(page+1)*pageSize).map(s=>'<tr><td>'+esc(s.lang)+'</td><td>'+esc(s.domain)+'</td><td>'+esc(s.title)+(s.note?'<div class="muted">'+esc(s.note)+'</div>':"")+'</td><td>'+esc(s.split)+'</td><td><span class="rec-tag warn">'+esc(evidence(s))+'</span></td></tr>').join("")||'<tr><td colspan="5">No matching reference slots.</td></tr>';
+ $("rec-page").textContent="Page "+(page+1)+" of "+pages+" · "+rs.length+" checks";
+ $("rec-prev").disabled=page===0;$("rec-next").disabled=page>=pages-1;
+}
+function render(){summary();domainView();pendingView();sourceView()}
+$("rec-domain").onchange=pendingView;$("rec-search").oninput=pendingView;
+$("rec-source-domain").onchange=()=>{page=0;sourceView()};$("rec-source-search").oninput=()=>{page=0;sourceView()};
+$("rec-prev").onclick=()=>{page=Math.max(0,page-1);sourceView()};$("rec-next").onclick=()=>{page++;sourceView()};
+function csv(head,rows){return [head,...rows].map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n")}
+const pendingCSV=()=>csv(["Language","Domain","Batch","Folder ID","Total prompts","Recorded","Pending"],pendingRows().map(r=>[r.lang,r.domain,r.name,r.id,r.total,r.recorded,r.pending]));
+const sourceCSV=()=>csv(["Language","Domain","Reference source","Split","Evidence","Scope note"],sourceRows().map(s=>[s.lang,s.domain,s.title,s.split,evidence(s),s.note]));
+function download(name,t){let a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+t],{type:"text/csv;charset=utf-8"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$("rec-pending-csv").onclick=()=>download("coil-d-pending-recordings.csv",pendingCSV());$("rec-source-csv").onclick=()=>download("coil-d-source-checklist.csv",sourceCSV());
+function copyText(k){
+ if(k==="pending")return pendingCSV();if(k==="sources")return sourceCSV();if(k==="checks")return $("rec-checks").innerText;
+ if(k==="domains")return ["Domain\tRecorded\tPending",...domains.map(d=>{let rs=scopeRows().filter(r=>r.domain===d);return [d,rs.length?total(rs,"recorded"):"",rs.length?total(rs,"pending"):""].join("\t")})].join("\n");
+ return ["Language\tListed prompts\tRecorded\tPending",...L.map(l=>{let rs=R.filter(r=>r.lang===l);return [l,rs.length?total(rs,"total"):D.stats[l].available,rs.length?total(rs,"recorded"):0,rs.length?total(rs,"pending"):"Unknown"].join("\t")})].join("\n")
+}
+let toastTimer;
+async function copy(t){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){let a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.append(a);a.select();ok=document.execCommand("copy");a.remove()}let el=$("toast");el.textContent=ok?"Copied to clipboard":"Copy unavailable";el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,1800)}
+function view(v){
+ let rec=v==="recordings";document.body.dataset.view=rec?"recordings":"tasks";
+ $("recording-view").hidden=!rec;$("translation-view").hidden=rec;
+ $("hero-title").textContent=rec?"Speech recording dashboard":"Task progress dashboard";
+ $("hero-meta").textContent=rec?"IIT Patna · Dhravani supplied snapshot":"Data as of 22.12.2026 · PostEditMe snapshot";
+ document.querySelectorAll("[data-site-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.siteView===(rec?"recordings":"tasks"))));
+}
+document.addEventListener("click",e=>{
+ let b=e.target.closest("[data-site-view],[data-rec-lang],[data-rec-copy]");if(!b)return;
+ if(b.hasAttribute("data-site-view")){let v=b.dataset.siteView;location.hash=v;view(v);return}
+ if(b.hasAttribute("data-rec-lang")){lang=b.dataset.recLang;page=0;render();return}
+ if(b.hasAttribute("data-rec-copy"))copy(copyText(b.dataset.recCopy));
+});
+window.addEventListener("hashchange",()=>view(location.hash==="#recordings"?"recordings":"tasks"));
+render();checks();view(location.hash==="#recordings"?"recordings":"tasks");
+})();
+</script>
+
 </body></html>
+
