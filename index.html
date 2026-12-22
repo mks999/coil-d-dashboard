@@ -56,7 +56,7 @@ textarea{width:100%;min-height:170px;font:12.5px/1.5 ui-monospace,monospace;back
 </style>
 <main>
 <header>
- <div><h1>COIL-D task tracker</h1><div class="mute" id="asof"></div></div>
+ <div><h1>COIL-D task tracker</h1><div class="mute" id="asof">Data as of 22.12.2026 · 35 projects</div></div>
  <div class="row"><a href="https://posteditme.revanai.in/dashboard">PostEditMe workspace</a></div>
 </header>
 
@@ -182,7 +182,7 @@ const glyph=k=>/bangla/i.test(k)?"বাংলা":/maithili/i.test(k)?"मै�
 
 function render(){
  const d=data(),all=rows(),t=sum(all,"total"),o=sum(all,"open"),s=sum(all,"sub"),a=sum(all,"appr");
- $("asof").textContent="Data as of "+day(asOf())+" · "+Object.keys(d).length+" projects";
+ $("asof").textContent="Data as of 22.12.2026 · "+JSON.parse($("stage-data").textContent).length+" projects";
  $("kpis").innerHTML=[["o","Open",o,"not yet submitted"],["r","Awaiting approval",s,"submitted, needs review"],["a","Approved",a,pct(a,t)+"% of assignments"],["","Total assignments",t,N(sum(all,"seg"))+" segments · "+N(sum(all,"words"))+" words"]].map(([c,l,v,n])=>`<div class="card kpi"><span>${c?`<span class="dot ${c}"></span>`:""}${l}</span><b>${N(v)}</b><span class="mute">${n}</span></div>`).join("");
  $("overall").innerHTML=bar(a,s,o)+`<div class="nums mute" style="margin-top:8px"><span><span class="dot a"></span>Approved ${pct(a,t)}%</span><span><span class="dot r"></span>Awaiting approval ${pct(s,t)}%</span><span><span class="dot o"></span>Open ${pct(o,t)}%</span><span>Pending in all: <b>${N(o+s)}</b></span></div>`;
  const attn=[];let partial=[];
@@ -290,4 +290,5 @@ render();showSig();
 </script>
 
 </body></html>
+
 
