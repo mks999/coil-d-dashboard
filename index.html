@@ -57,8 +57,62 @@ textarea{width:100%;min-height:170px;font:12.5px/1.5 ui-monospace,monospace;back
 <main>
 <header>
  <div><h1>COIL-D task tracker</h1><div class="mute" id="asof"></div></div>
- <div class="row"><button id="csv">Copy CSV</button><button id="dl" hidden>Download CSV</button><button class="pri" id="upd">Add new data</button></div>
+ <div class="row"><a href="https://posteditme.revanai.in/dashboard">PostEditMe workspace</a></div>
 </header>
+
+<style>
+.stage-panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
+.stage-panel h2{font-size:24px;margin-bottom:4px}.stage-grid,.stage-compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.stage-kpi{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:3px}.stage-kpi b{font-size:28px}.stage-kpi small,.stage-compare small{color:var(--mute)}
+.stage-bar{display:flex;height:12px;border-radius:8px;overflow:hidden;background:var(--line);margin:8px 0}.stage-bar i{display:block}.stage-0{background:#d98a00}.stage-1{background:#3b73d9}.stage-2{background:#0f7b5f}
+.stage-compare>div{border:1px solid var(--line);border-radius:12px;padding:12px}.stage-panel a{color:var(--accent);text-decoration:underline}.stage-panel td,.stage-panel th{white-space:nowrap;text-align:left;padding:9px;border-bottom:1px solid var(--line)}
+.stage-panel summary,details>summary{cursor:pointer;font-weight:600}.stage-panel .scroll{overflow:auto}.stage-note{font-size:13px;color:var(--mute)}.legacy-wrap{min-width:0}.legacy-wrap>summary{padding:12px 0}
+</style>
+<section class="stage-panel" aria-labelledby="stage-title">
+ <h2 id="stage-title">Workspace progress · 22 December 2026</h2>
+ <p class="mute">File-level snapshot from the supplied PostEditMe exports. Filter by workspace to inspect project stages.</p>
+ <div class="row"><label for="stage-lang">Workspace</label><select id="stage-lang"></select><button id="stage-export">Download stage CSV</button></div>
+ <div id="stage-kpis" class="stage-grid" aria-live="polite"></div>
+ <h3>Progress comparison</h3><div id="stage-compare" class="stage-compare"></div>
+ <p class="stage-note">The 17 December figures are reconstructed from recorded submission and Review 1 approval dates, assuming no reopened tasks. Review 2 means awaiting the final review. Final approvals were not provided.</p>
+ <p id="stage-scope" class="stage-note" role="status"></p>
+ <div class="scroll"><table><thead><tr><th>Workspace</th><th>Project</th><th>Files</th><th>Post-edit</th><th>Review 1</th><th>Review 2</th><th>Δ Review 2</th></tr></thead><tbody id="stage-body"></tbody></table></div>
+ <p class="stage-note">Post-edit includes files not yet submitted. Counts are files, not sentences or completed translations. Odia is unchanged from the archived snapshot. This page reflects the supplied data and does not automatically sync with PostEditMe.</p>
+ <noscript>Enable JavaScript to view the project breakdown.</noscript>
+</section>
+<script type="application/json" id="stage-data">[{"lang":"Bangla","name":"Agriculture","id":"agri-para-validated-306-hin-ban-081172","agent":"AGENT_COILD_TRANS_HIN_BAN","stages":[0,0,31],"prev":[0,0,31],"quality":"Recorded dates"},{"lang":"Bangla","name":"Climate · Part 2","id":"climate-iitg-climate-part2-hin-ban-1a29e5","agent":"AGENT_COILD_TRANS_HIN_BAN","stages":[9,5,7],"prev":[12,7,2],"quality":"Recorded dates"},{"lang":"Bangla","name":"Education annotation","id":"education-annotation-33c819","agent":"AGENT_COILD_TRANS_HIN_BAN","stages":[0,13,4],"prev":[0,17,0],"quality":"Recorded dates"},{"lang":"Bangla","name":"Governance annotation","id":"governance-annotation-a5d060","agent":"AGENT_COILD_TRANS_HIN_BAN","stages":[0,12,5],"prev":[0,17,0],"quality":"Recorded dates"},{"lang":"Bangla","name":"Governance · Udyami Mitra","id":"para-gov-udyami-mitr-msme-2025-100-hin-ban-b3ce55","agent":"AGENT_COILD_TRANS_HIN_BAN","stages":[0,0,10],"prev":[0,0,10],"quality":"Recorded dates"},{"lang":"Bangla","name":"POS / NER","id":"pos-ne-annotation-449976","agent":"AGENT_COILD_TRANS_HIN_BAN","stages":[0,9,34],"prev":[0,9,34],"quality":"Recorded dates"},{"lang":"Maithili","name":"Governance annotation","id":"governance-annotation-7909e4","agent":"AGENT_COILD_TRANS_HIN_MAI","stages":[0,15,0],"prev":[0,15,0],"quality":"Recorded dates"},{"lang":"Maithili","name":"POS / NER","id":"pos-ne-annotation-a8d57a","agent":"AGENT_COILD_TRANS_HIN_MAI","stages":[2,28,5],"prev":[5,28,2],"quality":"Recorded dates"},{"lang":"Santhali","name":"POS / NER","id":"pos-ne-annotation-74b433","agent":"AGENT_COILD_TRANS_HIN_SAT","stages":[8,4,30],"prev":[11,1,30],"quality":"Recorded dates"},{"lang":"Hindi validation","name":"Climate · Part 1","id":"climate-part1-1b219e","agent":"AGENT_COILD_VALID_HIN","stages":[0,22,1],"prev":[0,22,1],"quality":"Recorded dates"},{"lang":"Hindi transcription","name":"Hindi conversation transcription","id":"coil-d-hindi-conversation-transcription-4aabbc","agent":"COILD_TRANSCRIPT_IITP","stages":[10,27,0],"prev":[10,27,0],"quality":"Recorded dates"},{"lang":"Bangla","name":"POS annotation sample","id":"sample-annotation-pos-e05f4d","agent":"AGENT_COILD_TRANS_HIN_BAN","stages":[1,0,0],"prev":[1,0,0],"quality":"Current stage only"},{"lang":"Bangla","name":"Transcript demo","id":"transcript-demo-17e0b7","agent":"AGENT_COILD_TRANS_HIN_BAN","stages":[1,0,0],"prev":[1,0,0],"quality":"Current stage only"},{"lang":"Maithili","name":"Education annotation","id":"education-annotation-ca2f85","agent":"AGENT_COILD_TRANS_HIN_MAI","stages":[0,5,0],"prev":[0,5,0],"quality":"Recorded dates"},{"lang":"Maithili","name":"Transcript demo","id":"transcript-demo-f438cc","agent":"AGENT_COILD_TRANS_HIN_MAI","stages":[1,0,0],"prev":[1,0,0],"quality":"Current stage only"},{"lang":"Santhali","name":"Agriculture CPart II","id":"agriculture-cpart-ii-hin-sat-7e9118","agent":"AGENT_COILD_TRANS_HIN_SAT","stages":[0,0,2],"prev":[0,0,2],"quality":"Recorded dates"},{"lang":"Santhali","name":"Budget Speech 2025–26","id":"budget-speech-2025-26-partshin-sat-563cdf","agent":"AGENT_COILD_TRANS_HIN_SAT","stages":[0,0,1],"prev":[0,0,1],"quality":"Recorded dates"},{"lang":"Santhali","name":"NCERT Biology","id":"edu-ncert-bio-part1-hin-sat-a49116","agent":"AGENT_COILD_TRANS_HIN_SAT","stages":[0,0,3],"prev":[0,0,3],"quality":"Recorded dates"},{"lang":"Santhali","name":"NCERT Home Science","id":"edu-ncert-homesci-part1-hin-sat-7276f3","agent":"AGENT_COILD_TRANS_HIN_SAT","stages":[0,0,1],"prev":[0,0,1],"quality":"Recorded dates"},{"lang":"Santhali","name":"NCERT Political Science","id":"edu-ncert-polscience-part1-hin-sat-71413d","agent":"AGENT_COILD_TRANS_HIN_SAT","stages":[0,0,1],"prev":[0,0,1],"quality":"Recorded dates"},{"lang":"Santhali","name":"NCERT Sociology","id":"edu-ncert-sociology-part1-hin-sat-86ebe7","agent":"AGENT_COILD_TRANS_HIN_SAT","stages":[0,0,1],"prev":[0,0,1],"quality":"Recorded dates"},{"lang":"Santhali","name":"Education annotation","id":"education-annotation-76291c","agent":"AGENT_COILD_TRANS_HIN_SAT","stages":[0,0,4],"prev":[0,0,4],"quality":"Recorded dates"},{"lang":"Santhali","name":"MoE annual report","id":"gov-moe-annual-report-2024-25-part2-hin-sat-b555ba","agent":"AGENT_COILD_TRANS_HIN_SAT","stages":[0,0,1],"prev":[0,0,1],"quality":"Recorded dates"},{"lang":"Santhali","name":"Governance annotation","id":"governance-annotation-fa5c9b","agent":"AGENT_COILD_TRANS_HIN_SAT","stages":[0,0,5],"prev":[0,0,5],"quality":"Recorded dates"},{"lang":"Santhali","name":"Health & Family Welfare","id":"health-family-welfare-report-2023-partshin-sat-45daf3","agent":"AGENT_COILD_TRANS_HIN_SAT","stages":[0,0,1],"prev":[0,0,1],"quality":"Recorded dates"},{"lang":"Santhali","name":"Centre–State Relations","id":"information-bulletin-centre-state-relations-2018-hin-partshi-30a029","agent":"AGENT_COILD_TRANS_HIN_SAT","stages":[0,0,1],"prev":[0,0,1],"quality":"Recorded dates"},{"lang":"Santhali","name":"Digital Payment bulletin","id":"information-bulletin-digital-payment-hindi-partshin-sat-8d891d","agent":"AGENT_COILD_TRANS_HIN_SAT","stages":[0,0,1],"prev":[0,0,1],"quality":"Recorded dates"},{"lang":"Santhali","name":"Railway Budget","id":"railway-budget-2011-12-partshin-sat-8b8f1d","agent":"AGENT_COILD_TRANS_HIN_SAT","stages":[0,1,0],"prev":[1,0,0],"quality":"Recorded dates"},{"lang":"Santhali","name":"Sanitation for All","id":"sanitation-for-all-2015-hindi-report-partshin-sat-9deefd","agent":"AGENT_COILD_TRANS_HIN_SAT","stages":[0,0,1],"prev":[0,0,1],"quality":"Recorded dates"},{"lang":"Santhali","name":"Simultaneous Elections","id":"simul-elections-2018-hindi-partshin-sat-0965e0","agent":"AGENT_COILD_TRANS_HIN_SAT","stages":[0,1,0],"prev":[0,1,0],"quality":"Recorded dates"},{"lang":"Santhali","name":"Science & Technology Agriculture","id":"snt-agr1399-hin-sat-42bc02","agent":"AGENT_COILD_TRANS_HIN_SAT","stages":[0,0,1],"prev":[0,0,1],"quality":"Recorded dates"},{"lang":"Santhali","name":"Science & Technology Biology","id":"snt-bio1400-hin-sat-2c8eb7","agent":"AGENT_COILD_TRANS_HIN_SAT","stages":[0,0,1],"prev":[0,0,1],"quality":"Recorded dates"},{"lang":"Santhali","name":"Science & Technology Medical","id":"snt-medical-1400-hin-sat-cd5d35","agent":"AGENT_COILD_TRANS_HIN_SAT","stages":[0,0,1],"prev":[0,0,1],"quality":"Recorded dates"},{"lang":"Santhali","name":"Tourism","id":"tourism-tourism-v2-hin-sat-59a262","agent":"AGENT_COILD_TRANS_HIN_SAT","stages":[0,0,2],"prev":[0,1,1],"quality":"Recorded dates"},{"lang":"Santhali","name":"Transcript demo","id":"transcript-demo-1fd6ee","agent":"AGENT_COILD_TRANS_HIN_SAT","stages":[1,0,0],"prev":[1,0,0],"quality":"Recorded dates"}]</script>
+<script>(function(){
+ const data=JSON.parse(document.getElementById("stage-data").textContent);
+ const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const sum=(a,k)=>a.reduce((n,r)=>n+r[k].reduce((x,y)=>x+y,0),0);
+ const totals=(a,k)=>[0,1,2].map(i=>a.reduce((n,r)=>n+(r[k]?.[i]||0),0));
+ const langs=[...new Set(data.map(r=>r.lang))];
+ const delta=n=>n>0?"+"+n:String(n);
+ const chart=a=>{const n=a.reduce((x,y)=>x+y,0);return `<div class="stage-bar" role="img" aria-label="${a[0]} post-edit, ${a[1]} review 1, ${a[2]} review 2">${a.map((v,i)=>v?`<i class="stage-${i}" style="flex:${v}"></i>`:"").join("")}</div>`};
+ function draw(){
+  const selected=$("stage-lang").value;
+  if(selected==="Odia"){$("stage-kpis").innerHTML="";$("stage-compare").innerHTML="";$("stage-body").innerHTML="";$("stage-scope").textContent="Odia remains pending as previously reported. No comparable file-stage counts were supplied. See the archived people-level snapshot below.";return}
+  const a=data.filter(r=>!selected||r.lang===selected), cur=totals(a,"stages"), prev=totals(a,"prev"), comparable=a.every(r=>r.prev);
+  $("stage-kpis").innerHTML=[["Files tracked",cur.reduce((x,y)=>x+y,0)],["Post-edit / not submitted",cur[0]],["In review 1",cur[1]],["In review 2",cur[2]]].map(([l,v],i)=>`<div class="stage-kpi"><span>${l}</span><b>${v}</b>${i===3&&comparable?`<small>vs 17 Dec ${delta(cur[2]-prev[2])}</small>`:""}</div>`).join("");
+  $("stage-compare").innerHTML=`<div><b>17 Dec 2026 · estimated</b>${chart(prev)}<small>${prev[0]} post-edit · ${prev[1]} review 1 · ${prev[2]} review 2</small></div><div><b>22 Dec 2026 · supplied snapshot</b>${chart(cur)}<small>${cur[0]} post-edit · ${cur[1]} review 1 · ${cur[2]} review 2</small></div>`;
+  $("stage-body").innerHTML=a.map(r=>`<tr><td>${esc(r.lang)}</td><td><a target="_blank" rel="noopener" href="https://posteditme.revanai.in/dashboard/${encodeURIComponent(r.agent)}/projects/${encodeURIComponent(r.id)}/tasks">${esc(r.name)}</a></td><td>${r.stages.reduce((x,y)=>x+y,0)}</td>${r.stages.map(v=>`<td>${v}</td>`).join("")}<td>${r.prev?delta(r.stages[2]-r.prev[2]):"—"}</td></tr>`).join("");
+  $("stage-scope").textContent=selected==="Odia"?"Odia remains pending as previously reported. No comparable file-stage counts were supplied. See the archived people-level snapshot below.":`${a.length} projects · ${sum(a,"stages")} files in this selection.`;
+ }
+ $("stage-lang").innerHTML='<option value="">All updated workspaces</option>'+[...langs,"Odia"].map(l=>`<option>${esc(l)}</option>`).join("");
+ $("stage-lang").onchange=draw;
+ $("stage-export").onclick=()=>{
+  const head=["Snapshot date","Workspace","Project","Project ID","Post-edit","Review 1","Review 2","Prior date (estimated)","Prior post-edit","Prior review 1","Prior review 2","Review 2 change"];
+  const lines=[head,...data.map(r=>["2026-12-22",r.lang,r.name,r.id,...r.stages,"2026-12-17",...(r.prev||["","",""]),r.prev?r.stages[2]-r.prev[2]:""])];
+  const csv=lines.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  const u=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download="coil-d-stage-snapshot-2026-12-22.csv";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+ };
+ draw();
+})();</script>
+
+<details class="legacy-wrap"><summary>Archived people-level snapshot · 17 December 2026</summary>
+<p class="stage-note">Earlier people-level figures use a different unit and may cover only a subset of contributors. They are retained for reference and are excluded from the file-level totals above.</p>
+ <div class="row"><button id="csv">Copy CSV</button><button id="dl" hidden>Download CSV</button><button class="pri" id="upd">Add new data</button></div>
+
 <div class="mute" id="status" role="status"></div>
 <section class="kpis" id="kpis"></section>
 <section class="card"><h2>Overall pipeline</h2><div id="overall"></div></section>
@@ -73,6 +127,7 @@ textarea{width:100%;min-height:170px;font:12.5px/1.5 ui-monospace,monospace;back
  <div class="scroll"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
 </section>
 <section class="card"><h2>Points needing attention</h2><ul id="attn"></ul></section>
+</details>
 <footer class="sign"><div class="mute">Prepared by</div><img id="sigimg" alt="Signature of M K Sharma" hidden><div class="script" id="sigtext">M K Sharma</div><div class="name">M K Sharma</div>
 <div id="sigctl" hidden><label class="mute">Use my signature image <input type="file" id="sigfile" accept="image/png,image/jpeg"></label> <span class="flag" id="sigmsg" role="status"></span></div></footer>
 </main>
@@ -235,3 +290,4 @@ render();showSig();
 </script>
 
 </body></html>
+
