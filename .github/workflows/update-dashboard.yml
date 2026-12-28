@@ -6,7 +6,7 @@ on:
   workflow_dispatch:          # "Run workflow" button in the Actions tab
   push:                       # rebuild from committed data, independent of external services
     branches: [main]
-    paths: ["automation/**", "data/biweekly.json", ".github/workflows/update-dashboard.yml"]
+    paths: ["automation/**", "data/biweekly.json", "data/consortium.json", "data/history/posteditme.json", ".github/workflows/update-dashboard.yml"]
 
 permissions:
   contents: write             # to commit the rebuilt index.html and data/
@@ -20,7 +20,7 @@ jobs:
   update:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     env:
       TZ: Asia/Kolkata        # dates and times on the dashboard are shown in IST
     steps:
@@ -32,45 +32,22 @@ jobs:
         with:
           node-version: 24
 
-      - name: Validate meeting archive
-        run: node --test automation/biweekly.test.mjs
+      - name: Check the importers and page builder
+        run: node --test automation/*.test.mjs
 
       - name: Rebuild from saved snapshots on push
         if: github.event_name == 'push'
         run: node automation/build-dashboard.mjs --snapshot
 
-      - name: Pull from PostEditMe (rate-limit safe)
+      - name: Refresh the five progress tabs and PostEditMe independently
         if: github.event_name != 'push'
-        id: pull
         env:
           PEM_EMAIL: ${{ secrets.PEM_EMAIL }}
           PEM_PASSWORD: ${{ secrets.PEM_PASSWORD }}
-        run: |
-          set +e
-          node automation/pull.mjs "$RUNNER_TEMP/pull.json"
-          code=$?
-          if [ $code -eq 2 ]; then
-            echo "::warning::PostEditMe is rate limiting; keeping the current dashboard until the next run."
-            echo "ok=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          [ $code -eq 0 ] && echo "ok=true" >> "$GITHUB_OUTPUT"
-          exit $code
-
-      - name: Read the consortium progress sheet
-        if: steps.pull.outputs.ok == 'true'
-        # Public CSV export, no login. If it fails, the previous data/consortium.json is kept.
-        continue-on-error: true
-        run: node automation/consortium.mjs data/consortium.json
-
-      - name: Build dashboard
-        if: steps.pull.outputs.ok == 'true'
-        run: |
-          node automation/build-dashboard.mjs "$RUNNER_TEMP/pull.json" automation/index.template.html data/history index.html data/dashboard.json data/consortium.json || [ $? -eq 3 ]
+        run: node automation/refresh.mjs
 
       - name: Commit if the data changed
         id: commit
-        if: github.event_name == 'push' || steps.pull.outputs.ok == 'true'
         run: |
           # Only the timestamp changes when nothing happened since the last run; skip those commits,
           # unless this run was started by a change to the page template or scripts.
