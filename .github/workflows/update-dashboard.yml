@@ -1,0 +1,97 @@
+name: Update dashboard from PostEditMe
+
+on:
+  schedule:
+    - cron: "17 * * * *"      # hourly at :17 (UTC); GitHub may start scheduled runs a few minutes late
+  workflow_dispatch:          # "Run workflow" button in the Actions tab
+  push:                       # rebuild from committed data, independent of external services
+    branches: [main]
+    paths: ["automation/**", "data/biweekly.json", ".github/workflows/update-dashboard.yml"]
+
+permissions:
+  contents: write             # to commit the rebuilt index.html and data/
+  pages: write                # request a build after the bot pushes to main
+
+concurrency:
+  group: update-dashboard
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: Asia/Kolkata        # dates and times on the dashboard are shown in IST
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Validate meeting archive
+        run: node --test automation/biweekly.test.mjs
+
+      - name: Rebuild from saved snapshots on push
+        if: github.event_name == 'push'
+        run: node automation/build-dashboard.mjs --snapshot
+
+      - name: Pull from PostEditMe (rate-limit safe)
+        if: github.event_name != 'push'
+        id: pull
+        env:
+          PEM_EMAIL: ${{ secrets.PEM_EMAIL }}
+          PEM_PASSWORD: ${{ secrets.PEM_PASSWORD }}
+        run: |
+          set +e
+          node automation/pull.mjs "$RUNNER_TEMP/pull.json"
+          code=$?
+          if [ $code -eq 2 ]; then
+            echo "::warning::PostEditMe is rate limiting; keeping the current dashboard until the next run."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          [ $code -eq 0 ] && echo "ok=true" >> "$GITHUB_OUTPUT"
+          exit $code
+
+      - name: Read the consortium progress sheet
+        if: steps.pull.outputs.ok == 'true'
+        # Public CSV export, no login. If it fails, the previous data/consortium.json is kept.
+        continue-on-error: true
+        run: node automation/consortium.mjs data/consortium.json
+
+      - name: Build dashboard
+        if: steps.pull.outputs.ok == 'true'
+        run: |
+          node automation/build-dashboard.mjs "$RUNNER_TEMP/pull.json" automation/index.template.html data/history index.html data/dashboard.json data/consortium.json || [ $? -eq 3 ]
+
+      - name: Commit if the data changed
+        id: commit
+        if: github.event_name == 'push' || steps.pull.outputs.ok == 'true'
+        run: |
+          # Only the timestamp changes when nothing happened since the last run; skip those commits,
+          # unless this run was started by a change to the page template or scripts.
+          if [ "${{ github.event_name }}" != "push" ] && [ -z "$(git status --porcelain -- data/history data/consortium.json)" ]; then
+            echo "No change in PostEditMe or sheet data; nothing to commit."
+            exit 0
+          fi
+          git config user.name "dashboard-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html data/dashboard.json data/history data/consortium.json
+          if git diff --cached --quiet; then
+            echo "Dashboard is already current."
+            exit 0
+          fi
+          git commit -m "Refresh COIL-D dashboard ($(date '+%Y-%m-%d %H:%M IST'))"
+          git push
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      # GITHUB_TOKEN pushes do not trigger branch-based Pages builds automatically.
+      - name: Request Pages build from main
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
