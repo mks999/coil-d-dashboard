@@ -107,6 +107,75 @@ body[data-view=recordings] .hero-actions{display:none}
 body[data-view=consortium] .hero-actions{display:none}
 .c-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px}
 .c-bar label{font-size:13px;color:var(--muted);font-weight:650}.c-spacer{flex:1}
+#c-overview,#c-sheet{display:contents}
+#c-sheet-head,#pem,#c-deliverables{scroll-margin-top:12px}
+#c-sheet-head .c-bar{padding:0}
+#c-report-summary{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;color:var(--ink);font-size:14px}
+#pem{--unassigned:#899aac;--done:#087d69;--review2:#7560b7}
+.pem-tools{display:flex;gap:8px;flex-wrap:wrap;font-size:14px}
+.pem-tools input{width:225px;max-width:100%}
+#pem-stats{display:grid;grid-template-columns:1.1fr repeat(5,1fr);margin:18px 0 12px}
+#pem-stats>div{padding-left:clamp(10px,2vw,28px);border-left:1px solid var(--line)}
+#pem-stats>div:first-child{padding-left:0;border:none}
+#pem-stats b{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.03em;display:block;line-height:1.2}
+#pem-stats small{font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:3px}
+#pem-stats small i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%}
+#pem-stats span{color:var(--muted);font-size:12px;font-weight:500;letter-spacing:0;margin-left:6px}
+.pem-track{display:flex;height:9px;overflow:hidden;background:var(--bg);border-radius:8px}
+#pem-mix .pem-track{height:14px;margin-bottom:20px}
+#pem-table{table-layout:fixed;min-width:810px}
+#pem-table th:first-child{width:23%}
+#pem-table th:nth-child(4){width:18%}
+#pem-table th:last-child{width:10%}
+#pem-table td:first-child{white-space:normal;overflow-wrap:anywhere}
+#pem-table td:nth-child(3){font-weight:750}
+#pem-table button{border:0;padding:2px 0;text-align:left;display:flex;background:none;align-items:baseline;gap:8px;width:100%;overflow-wrap:anywhere}
+#pem-table button:before{content:"";display:block;width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(-45deg);flex:none;margin:0 3px}
+#pem-table button[aria-expanded=true]:before{transform:translateY(-4px) rotate(45deg)}
+#pem-table button:hover{text-decoration:underline}
+.pem-institute td:first-child,.pem-workspace td:first-child{background:white}
+#pem-table tr:hover td{background:#f0f6fc}
+#pem-table .pem-workspace td{background:#f5f8fc}
+#pem-table .pem-workspace td:first-child{padding-left:24px}
+#pem-table .pem-project td{font-size:12px;color:#43556b}
+#pem-table .pem-project td:first-child{padding-left:44px;background:#fff}
+#pem-note{margin-top:12px}
+#pem-empty{padding:20px;text-align:center}
+@media(max-width:900px){
+ #pem-stats{grid-template-columns:repeat(3,1fr);row-gap:14px}
+ #pem-stats>div:nth-child(4){border:0;padding-left:0}
+ #pem-table td:first-child,#pem-table th:first-child{position:sticky;left:0;box-shadow:2px 0 0 var(--line)}
+}
+@media(max-width:600px){
+ #pem-stats b{font-size:21px}#pem-stats span{display:block;margin:2px 0 0}
+ #pem-stats small{font-size:11px}#pem-stats small i{margin-right:3px;width:7px;height:7px}
+ .pem-tools input{width:100%}.pem-tools select,.pem-tools button{flex:1;padding:8px 4px}
+ .c-bar .c-spacer{display:none}
+ #c-sheet-head .c-bar{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ #c-sheet-head .c-bar>div{grid-column:1/-1}
+ #c-sheet-head label{grid-area:2/1;align-self:center}
+ #c-sheet-head #c-report{grid-area:2/1/3/-1;margin-left:54px;max-width:calc(100% - 54px)}
+ #c-sheet-head .c-bar button{grid-row:3;font-size:13px;padding:8px 6px}
+}
+@media screen and (max-width:700px){
+ #pem-table,#pem-table tbody{display:block;min-width:0}
+ #pem-table thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ #pem-table tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);padding:10px 0;align-items:center}
+ #pem-table tr.pem-workspace{background:#f5f8fc}
+ #pem-table tr td{border:0;padding:2px;text-align:center;background:transparent}
+ #pem-table tr td:first-child{position:static;box-shadow:none;grid-column:1/4;text-align:left;padding:2px 3px}
+ #pem-table .pem-workspace td:first-child,#pem-table .pem-project td:first-child{padding-left:12px}
+ #pem-table tr td:nth-child(4){grid-area:2/1/3/6;margin:4px 0}
+ #pem-table td[data-label]:before{display:block;content:attr(data-label);color:var(--muted);font-size:10px;font-weight:500}
+ #pem-table td:nth-child(n+5){grid-row:3}
+ #pem-table button:focus-visible{outline-offset:0}
+}
+@media print{
+ #pem{break-inside:auto;print-color-adjust:exact}
+ #pem .pem-tools{display:none}#pem-table{min-width:0}
+ #pem-table tr{break-inside:avoid}#pem-table td,#pem-table th{font-size:10px;padding:5px 2px;white-space:normal}
+ #pem-table td:first-child,#pem-table th:first-child{position:static;box-shadow:none}
+}
 .c-attain{display:grid;gap:9px}.c-attain-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
 .c-attain-head b{font-size:17px}.c-attain-head span{font-weight:750;font-size:17px}
 .c-meter{height:14px;background:#e4ebf2;border-radius:8px;overflow:hidden}.c-meter i{display:block;height:100%;background:linear-gradient(90deg,#175d9a,#087d69);border-radius:8px}
@@ -253,27 +322,60 @@ body[data-view=biweekly] .hero-actions{display:none}
 
 <main id="consortium-view" hidden>
 <div class="c-bar card">
- <label for="c-report">Report</label><select id="c-report"></select>
  <label for="c-inst">Institute</label><select id="c-inst"><option value="">All institutes</option></select>
  <span class="c-spacer"></span>
- <button id="c-csv">Download CSV</button><button id="c-print">Print / PDF</button>
+ <button id="c-jump-pem" hidden>File progress ↓</button><button id="c-jump">Progress sheet ↓</button><button id="c-print">Print / PDF</button>
 </div>
+<div id="c-overview">
+<p class="notice" id="c-stale" hidden></p>
 <p class="notice" id="c-partial" hidden></p>
 <section class="card c-attain" aria-label="Target attainment"><div class="c-attain-head"><b id="c-attain-title"></b><span id="c-attain-value"></span></div><div class="c-meter"><i id="c-attain-bar"></i></div><p class="muted" id="c-attain-note"></p></section>
 <section class="c-kpis" id="c-kpis" aria-label="Key metrics"></section>
 <section class="card"><div class="section-head"><div><h2>Language pairs</h2><p class="muted">Validated sentences against each pair's target. The dark line marks the target; the lighter bar shows translated sentences still awaiting review.</p></div><div class="c-legend"><span><i class="c-sw c-val"></i>Validated</span><span><i class="c-sw c-tr"></i>Translated, awaiting review</span><span><i class="c-sw c-tg"></i>Target</span></div></div><div id="c-pairs" class="c-pairs"></div></section>
 <section class="card"><div class="section-head"><div><h2>Institutes</h2><p class="muted">Attainment caps each pair at its own target, so a surplus in one language cannot hide a shortfall in another.</p></div><button class="copy" data-c-copy="inst">Copy table</button></div><div class="c-scroll"><table class="c-table" id="c-inst-table"></table></div></section>
-<section class="card"><div class="section-head"><div><h2>Trend</h2><p class="muted" id="c-trend-note"></p></div><div class="c-legend"><span><i class="c-sw c-val"></i>Validated</span><span><i class="c-sw c-tr c-dash"></i>Translated</span><span><i class="c-sw c-tg c-dot"></i>Target</span><span><i class="c-hollow"></i>Partial or estimated report</span></div></div><div id="c-chart" class="plot"></div>
-<details class="c-history"><summary>All reports</summary><div class="c-scroll"><table class="c-table" id="c-history"></table></div></details></section>
+</div>
+<section class="card" id="pem" tabindex="-1" aria-labelledby="pem-title" hidden>
+ <div class="section-head">
+  <div><h2 id="pem-title">PostEditMe file progress</h2><p class="muted" id="pem-date"></p></div>
+  <div class="pem-tools">
+   <input type="search" id="pem-search" placeholder="Find workspace or project" aria-label="Search PostEditMe workspaces and projects">
+   <select id="pem-kind" aria-label="Workspace type"><option value="">All workspaces</option><option>Language pairs</option><option>Transcription</option><option>Other workspaces</option></select>
+   <button id="pem-csv">Project CSV</button>
+  </div>
+ </div>
+ <div id="pem-stats" aria-live="polite"></div>
+ <div id="pem-mix"></div>
+ <div class="c-scroll" tabindex="0" role="region" aria-label="File stages by institute, workspace and project">
+  <table id="pem-table" class="c-table" aria-label="PostEditMe file counts">
+   <thead><tr><th>Institute / workspace</th><th>Projects</th><th>Files</th><th class="l">Stage mix</th><th>Post-edit</th><th>Review 1</th><th>Review 2</th><th>Complete</th><th>Unassigned</th></tr></thead>
+   <tbody id="pem-rows"></tbody>
+  </table>
+ </div>
+ <p class="muted" id="pem-empty" hidden>No projects match these filters. <button class="c-link" id="pem-reset">Clear filters</button></p>
+ <p class="muted" id="pem-note">Expand an institute to see workspaces, then a workspace to see projects. Each file counts once at its current stage. “Other workspaces” have no confirmed institute.</p>
+</section>
+<div id="c-sheet">
+<section class="card"><div class="section-head"><div><h2>Trend</h2><p class="muted" id="c-trend-note"></p></div><div class="c-legend"><span><i class="c-sw c-val"></i>Validated</span><span><i class="c-sw c-tr c-dash"></i>Translated</span><span><i class="c-sw c-tg c-dot"></i>Target</span><span><i class="c-hollow"></i>Partial or estimated report</span></div></div><div id="c-chart" class="plot"></div></section>
 <section class="card"><div class="section-head"><div><h2>Needs attention</h2><p class="muted">Automatic checks on the selected report and the one before it.</p></div><button class="copy" data-c-copy="checks">Copy list</button></div><div id="c-checks"></div></section>
-<section class="card"><div class="section-head"><div><h2>Other deliverables</h2><p class="muted">Paragraph-level and conversation data, annotated corpora and speech recordings, as written in the sheet. Bars use the first figure of each entry.</p></div><button class="copy" data-c-copy="other">Copy table</button></div><div class="c-scroll"><table class="c-table c-other" id="c-other"></table></div></section>
+<section class="card" id="c-sheet-head" tabindex="-1" aria-labelledby="c-report-title">
+<div class="c-bar">
+ <div><h2 id="c-report-title">Sentence targets &amp; reports</h2><p id="c-sheet-date" class="muted"></p></div><span class="c-spacer"></span>
+ <button id="c-jump-other">Other deliverables ↓</button>
+ <label for="c-report">Report</label><select id="c-report"></select>
+ <button id="c-csv">Report CSV</button>
+</div>
+<p class="muted" id="c-report-summary" aria-live="polite"></p>
+<details class="c-history"><summary>All reports</summary><div class="c-scroll"><table class="c-table" id="c-history"></table></div></details>
+</section>
+<section class="card" id="c-deliverables" tabindex="-1"><div class="section-head"><div><h2>Other deliverables</h2><p class="muted">Latest spreadsheet entries for paragraphs, conversations, annotated corpora and speech. These tabs update independently of the sentence report date.</p></div><button class="copy" data-c-copy="other">Copy table</button></div><div class="c-scroll"><table class="c-table c-other" id="c-other"></table></div></section>
 <section class="card c-method"><h2>Method &amp; sources</h2>
-<p><b>Source.</b> The consortium's progress sheet (COIL-D_Overall_Project_Status), read hourly from its shared CSV export. IIT Patna's file-level view comes from PostEditMe, which tracks files and stages rather than sentence totals.</p>
+<p><b>Sources.</b> PostEditMe tracks projects and individual files. Language pairs follow the institute assignments in the consortium sheet, and transcription workspaces use institute codes. The selected report applies to the progress sheet (COIL-D_Overall_Project_Status) only. Its sentence totals and targets are independent of the latest file counts.</p>
 <p><b>Attainment</b> = sum over pairs of min(validated, target) ÷ sum of targets. <b>Shortfall</b> = target − validated where below target. <b>Awaiting review</b> = translated − validated. <b>Weekly pace needed</b> = remaining shortfall ÷ weeks left to the deadline.</p>
 <p><b>Reading the sheet.</b> Each fortnightly report is read from its pair rows. Where a cell lists domains ("AGRI - 5099 EDU - 9242 …") the domain figures are added up and marked as an estimate; figures in brackets (word counts, breakdowns) are ignored; a stated "Total" is used as given. Values more than three times a pair's target are treated as unreadable. When a pair is missing from a report, its previous figure is carried forward for the totals and the report is marked partial.</p>
 <p><b>Before mid-2026</b> the sheet was kept as free text and its institute totals often disagree with the pair rows, so older points in the trend are approximate.</p>
 <p class="muted" id="c-fetched"></p></section>
 <footer>COIL-D · Consortium progress sheet · <span id="c-foot"></span></footer>
+</div>
 </main>
 
 <main id="recording-view" hidden>
@@ -410,11 +512,14 @@ body[data-view=biweekly] .hero-actions{display:none}
 <script type="application/json" id="bw-data">@@BIWEEKLY@@</script>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <script type="application/json" id="cons-data">@@CONSORTIUM@@</script>
+<script type="application/json" id="pem-data">@@POSTEDITME@@</script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
 let C=null;try{C=JSON.parse($("cons-data").textContent)}catch(e){}
-if(!C||!C.reports||!C.reports.length){$("consortium-view").innerHTML='<section class="card"><h2>Consortium data is not available yet</h2><p class="muted">The progress sheet could not be read during the last update. The IIT Patna views are unaffected.</p></section>';window.CONSORTIUM_META="Consortium progress sheet · not available";return}
+$("c-print").onclick=()=>window.print();
+$("c-jump").onclick=()=>{$("c-sheet-head").focus();$("c-sheet-head").scrollIntoView({block:"start"})};
+if(!C?.reports?.length){$("c-overview").hidden=true;$("c-sheet").innerHTML='<section class="card"><h2>Progress sheet unavailable</h2><p class="muted">The sentence reports could not be read during the last update.</p></section>';$("c-jump").hidden=true;window.CONSORTIUM_META="Progress sheet unavailable";return}
 const IN=n=>n==null||isNaN(n)?"–":Math.round(n).toLocaleString("en-IN");
 const SIGN=n=>(n>0?"+":n<0?"−":"±")+IN(Math.abs(n));
 const pct=x=>(x*100).toFixed(1)+"%";
@@ -423,9 +528,12 @@ const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","De
 const dlabel=d=>{const p=d.split("-");return `${+p[2]} ${MON[p[1]-1]} ${p[0]}`};
 const short=d=>{const p=d.split("-");return `${+p[2]} ${MON[p[1]-1]} '${p[0].slice(2)}`};
 const R=C.reports;                                        // newest first
-const universe=R[0].pairs.map(p=>p.pair);                 // the pairs of the latest report
-const info=new Map(R[0].pairs.map(p=>[p.pair,{inst:p.inst,target:p.target}]));
-const insts=[...new Set(R[0].pairs.map(p=>p.inst))];
+// A new reporting period may initially contain a single institute. Keep the
+// remaining pairs in the dashboard and use each pair's latest available target.
+const info=new Map();
+for(const r of R)for(const p of r.pairs)if(!info.has(p.pair))info.set(p.pair,p);
+const universe=[...info.keys()], roster=[...info.values()];
+const insts=[...new Set(roster.map(p=>p.inst))];
 
 // Every report with all current pairs: missing pairs carry their previous figures forward
 const filled=[];{const last=new Map();
@@ -433,7 +541,9 @@ const filled=[];{const last=new Map();
   const by=new Map(r.pairs.map(p=>[p.pair,p]));let carried=0,est=0;const rows=[];
   for(const name of universe){const p=by.get(name),i=info.get(name);
    if(p&&(p.translated!=null||p.validated!=null)){
-    const row={inst:i.inst,pair:name,target:p.target||i.target,translated:p.translated??p.validated,validated:p.validated??p.translated,est:!!p.q,carried:false};
+    const prev=last.get(name),partial=p.translated==null||p.validated==null;
+    const row={inst:i.inst,pair:name,target:p.target||i.target,translated:p.translated??prev?.translated??0,validated:p.validated??prev?.validated??0,est:!!p.q,carried:partial};
+    if(partial)carried++;
     if(p.q)est++;last.set(name,row);rows.push(row);
    }else{carried++;const prev=last.get(name);rows.push(prev?{...prev,carried:true,est:false}:{inst:i.inst,pair:name,target:i.target,translated:0,validated:0,carried:true,est:false});}
   }
@@ -451,18 +561,25 @@ $("c-report").innerHTML=filled.map((f,i)=>`<option value="${i}">${dlabel(f.date)
 $("c-inst").innerHTML+=insts.map(i=>`<option>${esc(i)}</option>`).join("");
 $("c-report").onchange=e=>{sel=+e.target.value;render()};
 $("c-inst").onchange=e=>{inst=e.target.value;render()};
-$("c-print").onclick=()=>window.print();
 const fetched=new Date(C.fetchedAt).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
-window.CONSORTIUM_META=`Sheet report of ${dlabel(R[0].date)} · sheet checked hourly`;
+$("c-jump-other").onclick=()=>{$("c-deliverables").focus();$("c-deliverables").scrollIntoView({block:"start"})};
+$("c-sheet-date").textContent="Progress sheet · Last change captured "+fetched+" IST";
+if(C.staleTabs?.length){
+ const names={parallel:"sentence reports",annotated:"annotated corpora",asr:"speech recordings",paragraph:"paragraphs",conversation:"conversations"};
+ $("c-stale").textContent="The latest refresh kept saved values for "+C.staleTabs.map(k=>names[k]).join(", ")+".";
+ $("c-stale").hidden=false;
+}
+window.CONSORTIUM_META=`Latest sheet report · ${dlabel(R[0].date)}`;
 $("c-fetched").textContent=`The sheet is checked every hour; its last change was picked up on ${fetched} IST. ${R.length} dated reports, ${dlabel(R[R.length-1].date)} to ${dlabel(R[0].date)}.`;
 $("c-foot").textContent=`Report of ${dlabel(R[0].date)} · last sheet change picked up ${fetched} IST`;
 
 function render(){
  const f=filled[sel],prev=filled[sel+1],rows=scope(f.rows),t=totals(rows),pt=prev?totals(scope(prev.rows)):null;
  const where=inst||"Consortium";
+ $("c-report-summary").textContent=`${where} · ${dlabel(f.date)} · ${IN(t.T)} target sentences · ${IN(t.tr)} translated · ${IN(t.va)} validated`;
  // partial / estimate notice
  const pc=rows.filter(r=>r.carried).length,pe=rows.filter(r=>r.est).length,msg=[];
- if(pc)msg.push(`This report does not list ${pc} of ${rows.length} pairs; their previous figures are used.`);
+ if(pc)msg.push(`This report has missing figures for ${pc} of ${rows.length} pairs. Totals use the last available value for each missing figure, or zero until first reported.`);
  if(pe)msg.push(`${pe} figures were added up from domain lists and are estimates.`);
  $("c-partial").hidden=!msg.length;$("c-partial").textContent=msg.join(" ");
  // attainment
@@ -488,7 +605,7 @@ function renderPairs(rows,prev){
  const max=Math.max(...rows.map(r=>Math.max(r.translated||0,r.target||0)))*1.04||1;
  const sorted=[...rows].sort((a,b)=>(a.validated/(a.target||1))-(b.validated/(b.target||1)));
  $("c-pairs").innerHTML=sorted.map(r=>{const s=Math.max(0,r.target-r.validated),ratio=r.validated/(r.target||1),p=rowPrev(prev,r),dv=p?r.validated-p.validated:0;
-  const tags=(r.carried?' <span class="c-tag info">not in this report</span>':"")+(r.est?' <span class="c-tag info">estimate</span>':"");
+  const tags=(r.carried?' <span class="c-tag info">incomplete report</span>':"")+(r.est?' <span class="c-tag info">estimate</span>':"");
   return `<div class="c-pair"><div><b>${esc(r.pair)}</b><small>${esc(r.inst)}</small></div>
   <div class="c-ptrack" role="img" aria-label="${esc(r.pair)}: ${IN(r.validated)} validated of ${IN(r.target)} target, ${IN(r.translated)} translated"><i class="tr" style="width:${r.translated/max*100}%"></i><i class="va" style="width:${r.validated/max*100}%"></i><i class="tg" style="left:calc(${r.target/max*100}% - 1px)"></i></div>
   <div class="c-pnum"><div><b>${IN(r.validated)}</b> / ${IN(r.target)} ${s?`<span class="c-tag warn">${IN(s)} short</span>`:`<span class="c-tag">Met · ${pct(ratio)}</span>`}${tags}</div><small>Translated ${IN(r.translated)}${p&&dv?` · validated <span class="${dv>0?"up":"down"}">${SIGN(dv)}</span>`:""}</small></div></div>`}).join("");
@@ -540,7 +657,7 @@ function renderChecks(f,prev){
    for(let j=sel+1;j<filled.length;j++){const p=filled[j].rows.find(x=>x.pair===r.pair);if(p.carried)continue;if(p.translated===r.translated&&p.validated===r.validated){n++}else break}
    if(n>=4)stale.push([`${r.pair} (${r.inst}): identical figures in ${n} reports in a row`,`${r.validated<r.target?`${IN(r.target-r.validated)} short`:""}${r.validated<r.target&&r.translated>r.validated?", ":""}${r.translated>r.validated?`${IN(r.translated-r.validated)} awaiting review`:""} — may be copied forward rather than updated.`])}
  add("Unchanged for a long time","info",stale);
- add("Not in this report","info",rows.filter(r=>r.carried).map(r=>[`${r.pair} (${r.inst})`,"Previous figures used for totals."]));
+ add("Missing figures","info",rows.filter(r=>r.carried).map(r=>[`${r.pair} (${r.inst})`,"Missing figures use the last reported values where available."]));
  add("Estimated figures","info",rows.filter(r=>r.est).map(r=>[`${r.pair} (${r.inst})`,"Added up from a list of domain figures."]));
  $("c-checks").innerHTML=groups.length?groups.map(g=>`<div class="c-group">${esc(g.title)} (${g.items.length})</div>`+g.items.map(([a,b])=>`<div class="c-check"><span class="c-tag ${g.tone}">${g.tone==="bad"?"Check":g.tone==="warn"?"Short":"Note"}</span><span>${esc(a)}</span><small>${esc(b)}</small></div>`).join("")).join(""):'<p class="muted">No issues found for this report.</p>';
  checkText=groups.map(g=>g.title+"\n"+g.items.map(([a,b])=>"- "+a+": "+b).join("\n")).join("\n\n");
@@ -550,7 +667,7 @@ const okey=(i,p)=>i+"|"+(i==="MIT Manipal"&&!/-/.test(p)?"Tamil-"+p:p);
 const idx=a=>new Map((a||[]).map(r=>[okey(r.inst,r.pair),r]));
 const P=idx(C.paragraph?.rows),V=idx(C.conversation?.rows),A=idx(C.annotated),S=idx(C.asr);
 const first=s=>{const m=String(s||"").replace(/\([^)]*\)/g," ").match(/\d[\d,]*/);return m?+m[0].replace(/,/g,""):null};
-function otherRows(){return R[0].pairs.filter(p=>!inst||p.inst===inst).map(p=>{const k=okey(p.inst,p.pair);return {p,par:P.get(k),con:V.get(k),ann:A.get(k),asr:S.get(k)}})}
+function otherRows(){return roster.filter(p=>!inst||p.inst===inst).map(p=>{const k=okey(p.inst,p.pair);return {p,par:P.get(k),con:V.get(k),ann:A.get(k),asr:S.get(k)}})}
 function renderOther(){
  const cell=(txt,target)=>{if(!txt)return "–";const n=first(txt);return `${target&&n!=null?`<span class="c-mini"><i style="width:${Math.min(100,n/target*100)}%"></i></span>`:""}${esc(n!=null?IN(n):txt)}${txt&&String(n)!==String(txt).replace(/,/g,"").trim()?`<small>${esc(txt)}</small>`:""}`};
  const pd=C.paragraph?.date?` (${short(C.paragraph.date)})`:"";
@@ -564,7 +681,7 @@ const tableText=id=>[...$(id).querySelectorAll("tr")].map(tr=>[...tr.children].m
 $("c-csv").onclick=()=>{const f=filled[sel],prev=filled[sel+1];
  const q=v=>/[",\n]/.test(String(v))?`"${String(v).replace(/"/g,'""')}"`:v;
  const lines=[["Report","Institute","Pair","Target","Translated","Validated","Attainment %","Shortfall","Awaiting review","Validated change","Notes"].join(",")];
- for(const r of scope(f.rows)){const p=rowPrev(prev,r);lines.push([f.date,r.inst,r.pair,r.target,r.translated,r.validated,(Math.min(1,r.validated/r.target)*100).toFixed(1),Math.max(0,r.target-r.validated),Math.max(0,r.translated-r.validated),p?r.validated-p.validated:"",[r.carried?"not in report":"",r.est?"estimate":""].filter(Boolean).join("; ")].map(q).join(","))}
+ for(const r of scope(f.rows)){const p=rowPrev(prev,r);lines.push([f.date,r.inst,r.pair,r.target,r.translated,r.validated,(Math.min(1,r.validated/r.target)*100).toFixed(1),Math.max(0,r.target-r.validated),Math.max(0,r.translated-r.validated),p?r.validated-p.validated:"",[r.carried?"incomplete report":"",r.est?"estimate":""].filter(Boolean).join("; ")].map(q).join(","))}
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv"}));a.download=`coil-d-consortium-${f.date}${inst?"-"+inst.replace(/\W+/g,"-"):""}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 document.addEventListener("click",e=>{
  const r=e.target.closest("[data-c-report]");if(r){sel=+r.dataset.cReport;$("c-report").value=sel;render();$("c-attain-title").scrollIntoView({behavior:"smooth",block:"center"});return}
@@ -573,6 +690,112 @@ document.addEventListener("click",e=>{
 });
 $("c-inst").addEventListener("change",renderOther);
 render();renderOther();
+})();
+</script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const data=JSON.parse($("pem-data").textContent);
+if(!data)return;
+const num=n=>n.toLocaleString("en-IN");
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sum=values=>values.reduce((a,b)=>a+b,0);
+const date=new Date(data.asOf);
+const stamp=date.toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+const stages=["Post-edit","Review 1","Review 2","Complete","Unassigned"];
+const colors=["var(--post)","var(--r1)","var(--review2)","var(--done)","var(--unassigned)"];
+const filter=$("c-inst"),type=$("pem-kind"),search=$("pem-search");
+const groups=[...new Set(data.workspaces.map(w=>w.inst))];
+const other="Other workspaces";
+const matchKey=s=>s.toLowerCase().replace(/[_\s→-]+/g," ").trim();
+const workspaces=data.workspaces.map((w,i)=>({...w,id:"w"+i,projects:w.projects.map(([name,...counts])=>({name,counts,files:sum(counts)})).sort((a,b)=>b.files-a.files)}));
+for(const group of groups)if(group&&![...filter.options].some(o=>o.value===group))filter.add(new Option(group,group));
+window.CONSORTIUM_META="PostEditMe · "+date.toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",year:"numeric"})+" · "+window.CONSORTIUM_META;
+$("pem").hidden=false;
+$("c-jump-pem").hidden=false;
+$("c-jump-pem").onclick=()=>{$("pem").focus();$("pem").scrollIntoView({block:"start"})};
+let visible=[],opened=new Set(),closed=new Set();
+function aggregate(ws){
+ const projects=ws.flatMap(w=>w.projects);
+ const counts=stages.map((_,i)=>sum(projects.map(p=>p.counts[i])));
+ return {counts,files:sum(counts),n:projects.length};
+}
+function track({counts,files}){
+ return '<div class="pem-track" aria-hidden="true">'+counts.map((v,i)=>v?`<i style="background:${colors[i]};width:${100*v/files}%"></i>`:"").join("")+"</div>";
+}
+function expanded(id,defaultOpen){
+ return opened.has(id)||(!closed.has(id)&&defaultOpen);
+}
+function row(level,label,stats,id,open){
+ const name=id?`<button type="button" data-pem="${id}" aria-expanded="${open}">${esc(label)}</button>`:esc(label);
+ const cells=stats.counts.map((v,i)=>`<td data-label="${stages[i]}">${num(v)}</td>`).join("");
+ return `<tr class="pem-${level}"><td>${name}</td><td ${stats.n?'data-label="Projects"':""}>${stats.n??""}</td><td data-label="Files">${num(stats.files)}</td><td>${track(stats)}</td>${cells}</tr>`;
+}
+function render(){
+ const q=matchKey(search.value);
+ visible=[];
+ for(const w of workspaces){
+  if(filter.value&&filter.value!==w.inst||type.value&&type.value!==w.kind)continue;
+  const fullMatch=!q||matchKey((w.inst||other)+" "+w.label).includes(q);
+  const projects=fullMatch?w.projects:w.projects.filter(p=>matchKey(p.name).includes(q));
+  if(projects.length)visible.push({...w,projects});
+ }
+ const totals=aggregate(visible);
+ const fraction=v=>totals.files?(100*v/totals.files).toFixed(1)+"%":"–";
+ $("pem-date").textContent=`${num(totals.n)} project${totals.n===1?"":"s"} · ${visible.length} workspace${visible.length===1?"":"s"} · ${stamp} IST`;
+ $("pem-stats").innerHTML=`<div><small>Total files</small><b>${num(totals.files)}</b></div>`+totals.counts.map((v,i)=>
+  `<div><small><i style="background:${colors[i]}"></i>${stages[i]}</small><b>${num(v)} <span>${fraction(v)}</span></b></div>`).join("");
+ $("pem-mix").innerHTML=track(totals);
+ $("pem-empty").hidden=!!visible.length;
+ $("pem-csv").disabled=!visible.length;
+ $("pem-table").hidden=$("pem-note").hidden=!visible.length;
+ let html="";
+ groups.forEach((inst,i)=>{
+  const ws=visible.filter(w=>w.inst===inst);
+  if(!ws.length)return;
+  const id="i"+i,open=expanded(id,!!(q||type.value||filter.value));
+  html+=row("institute",inst||other,aggregate(ws),id,open);
+  if(!open)return;
+  for(const w of ws){
+   const show=expanded(w.id,!!q||visible.length===1);
+   html+=row("workspace",w.label,aggregate([w]),w.id,show);
+   if(show)for(const p of w.projects)html+=row("project",p.name,p);
+  }
+ });
+ $("pem-rows").innerHTML=html;
+}
+$("pem-rows").addEventListener("click",e=>{
+ const button=e.target.closest("[data-pem]");
+ if(!button)return;
+ const id=button.dataset.pem,open=button.getAttribute("aria-expanded")==="true";
+ (open?opened:closed).delete(id);
+ (open?closed:opened).add(id);
+ render();
+ $("pem-rows").querySelector('[data-pem="'+id+'"]').focus({preventScroll:true});
+});
+function refresh(){opened.clear();closed.clear();render()}
+filter.addEventListener("change",refresh);
+search.oninput=type.onchange=refresh;
+$("pem-reset").onclick=()=>{
+ search.value=type.value=filter.value="";
+ filter.dispatchEvent(new Event("change"));
+ search.focus();
+};
+$("pem-csv").onclick=()=>{
+ const rows=[["Snapshot (IST)","Institute","Workspace","Project","Files",...stages]];
+ for(const w of visible)for(const p of w.projects)rows.push([stamp,w.inst||other,w.label,p.name,p.files,...p.counts]);
+ const cell=v=>{
+  let s=String(v);
+  if(/^\s*[=+@-]/.test(s))s="'"+s;
+  return '"'+s.replaceAll('"','""')+'"';
+ };
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(cell).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));
+ a.download="coil-d-posteditme-"+date.toLocaleDateString("sv-SE",{timeZone:"Asia/Kolkata"})+".csv";
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+render();
 })();
 </script>
 <script type="application/json" id="data">@@DATA@@</script>

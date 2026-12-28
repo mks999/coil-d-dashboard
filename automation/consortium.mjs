@@ -4,7 +4,8 @@
 //   csv-dir  optional: read <name>.csv files from here instead of downloading (for testing)
 // Exit codes: 0 ok, 1 failed (the previous consortium.json is left untouched).
 import { readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const SHEET_ID = '1WO5CF7Sp4IEceXYm4Gh61JpTOP5Gve2gPs-1Pwg9SPE';
 // Tabs used. Contact, vendor and source-list tabs are deliberately not read.
@@ -55,10 +56,10 @@ const isDomainList = cell => {
 };
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 function titleDate(cell) {
-  const m = cell.match(/Dated\s+(\d{1,2})\s*(?:st|nd|rd|th)?\s+([A-Za-z]+)\s+(\d{4})/i);
+  const m = cell.match(/Dated\s*[:\-]?\s*(\d{1,2})\s*(?:st|nd|rd|th)?[\s.-]+([A-Za-z]+)[\s.,-]+(\d{4})/i);
   if (!m) return null;
   const mo = MONTHS.findIndex(x => x.startsWith(m[2].toLowerCase().slice(0, 3)));
-  if (mo < 0) return null;
+  if (mo < 0 || +m[1] < 1 || +m[1] > new Date(Date.UTC(+m[3], mo + 1, 0)).getUTCDate()) return null;
   return `${m[3]}-${String(mo + 1).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
 }
 // One name per language pair (the sheet spells some differently over time)
@@ -144,6 +145,7 @@ function parseParallel(rows) {
 function parseSnapshot(rows, valueCols) {
   const t = table(rows); if (!t) return [];
   const idx = Object.fromEntries(Object.entries(valueCols).map(([k, test]) => [k, col(t.header, test)]));
+  if (Object.values(idx).some(i => i < 0)) throw Error('Unrecognized columns');
   return t.rows.map(r => {
     const o = { inst: r.inst, pair: r.pair };
     for (const [k, j] of Object.entries(idx)) o[k] = j >= 0 ? (r.cells[j] || '') : '';
@@ -154,12 +156,13 @@ function parseDatedDeliverable(rows) {
   const b = datedBlocks(rows).sort((a, b) => b.date.localeCompare(a.date))[0];
   // Conversation-Data's newest table has no dated title; it sits above the first dated one
   const firstTitle = rows.findIndex(r => /Progress\s+Dated/i.test(r[0] || ''));
-  const topTable = firstTitle > 0 ? table(rows.slice(0, firstTitle)) : null;
+  const topTable = firstTitle !== 0 ? table(firstTitle < 0 ? rows : rows.slice(0, firstTitle)) : null;
   const t = topTable ?? (b && table(b.rows));
   if (!t) return { date: null, rows: [] };
   const H = t.header;
   const c = { target: col(H, h => /Target/i.test(h)), trans: col(H, h => /^Total Translation/i.test(h)), transPair: col(H, h => /^Translation from Scratch/i.test(h)),
     valid: col(H, h => /^Total Reviewed/i.test(h)), validPair: col(H, h => /^Reviewed & Validated/i.test(h)) };
+  if (c.transPair < 0 || c.validPair < 0) throw Error('Missing translation or review column');
   return {
     date: topTable ? null : b.date,
     rows: t.rows.map(r => ({ inst: r.inst, pair: r.pair, target: num(r.cells[c.target]),
@@ -167,59 +170,111 @@ function parseDatedDeliverable(rows) {
   };
 }
 
-export function buildConsortium(csvs) {
-  const parallel = parseParallel(parseCsv(csvs.parallel));
-  if (!parallel.length) throw new Error('No dated reports found in Total-Progress-Parallel_Data');
-  const annotated = parseSnapshot(parseCsv(csvs.annotated), { total: h => /^TOTAL$/i.test(h) });
-  const asr = parseSnapshot(parseCsv(csvs.asr), { sentences: h => /Total Sentences/i.test(h), hours: h => /Total Hours/i.test(h) });
-  return {
+const parsers = {
+  parallel: parseParallel,
+  annotated: rows => parseSnapshot(rows, { total: h => /^TOTAL$/i.test(h) }),
+  asr: rows => parseSnapshot(rows, { sentences: h => /Total Sentences/i.test(h), hours: h => /Total Hours/i.test(h) }),
+  paragraph: parseDatedDeliverable,
+  conversation: parseDatedDeliverable,
+};
+const keyFor = tab => tab === 'parallel' ? 'reports' : tab;
+const pairKey = row => row.inst + '|' + row.pair;
+
+function readTab(tab, csv, previous) {
+  if (!csv || /^(?:<!doctype|<html)/i.test(csv.trim())) throw Error('Missing CSV');
+  const value = parsers[tab](parseCsv(csv));
+  if (tab === 'parallel') {
+    if (!value.length || !value[0].pairs.some(p => p.translated != null || p.validated != null))
+      throw Error('No usable dated reports');
+    if (previous?.length && value[0].date < previous[0].date)
+      throw Error('Export predates the saved report');
+    if (previous?.length && !value.some(r => r.date === previous[0].date))
+      throw Error('Missing previous reporting period');
+    return value;
+  }
+  const rows = value.rows ?? value;
+  const prior = previous?.rows ?? previous ?? [];
+  const pairs = new Set(rows.map(pairKey));
+  if (!rows.length || pairs.size !== rows.length || prior.some(r => !pairs.has(pairKey(r))))
+    throw Error('Incomplete or duplicate language rows');
+  if (!rows.some(r => r.total || r.sentences || r.hours || r.translated || r.validated))
+    throw Error('No deliverable data');
+  if (value.date && previous?.date && value.date < previous.date) throw Error('Export predates the saved report');
+  return value;
+}
+
+// Each tab can change without a new sentence report. Keep the last good version
+// of a failed tab, and tell readers which part could not be refreshed.
+export function buildConsortium(csvs, old = null, warn = () => {}) {
+  const built = {
     source: { sheetId: SHEET_ID, title: 'COIL-D_Overall_Project_Status' },
     deadline: DEADLINE,
-    reports: parallel,
-    annotated, asr,
-    paragraph: parseDatedDeliverable(parseCsv(csvs.paragraph)),
-    conversation: parseDatedDeliverable(parseCsv(csvs.conversation)),
   };
+  const stale = [];
+  for (const tab of Object.keys(TABS)) {
+    const key = keyFor(tab);
+    try {
+      built[key] = readTab(tab, csvs[tab], old?.[key]);
+    } catch (error) {
+      if (!old?.[key]) throw Error(tab + ' - ' + error.message);
+      warn(tab + ' - ' + error.message + '. Keeping previous values.');
+      built[key] = old[key];
+      stale.push(tab);
+    }
+  }
+  if (stale.length === Object.keys(TABS).length) throw Error('No usable tabs');
+  if (stale.length) built.staleTabs = stale;
+  return built;
 }
 
 async function download(gid) {
   const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${gid}`;
   for (let attempt = 1; ; attempt++) {
     try {
-      const r = await fetch(url, { redirect: 'follow' });
+      const r = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(20000) });
       const type = r.headers.get('content-type') || '';
       if (r.ok && type.includes('text/csv')) return await r.text();
-      throw new Error(`HTTP ${r.status} (${type.split(';')[0]}); the sheet may no longer be shared by link`);
-    } catch (e) {
-      if (attempt >= 3) throw e;
-      await new Promise(res => setTimeout(res, 5000 * attempt));
+      throw Error('HTTP ' + r.status + ' (' + type.split(';')[0] + ')');
+    } catch (error) {
+      if (attempt >= 2) throw error;
+      await new Promise(res => setTimeout(res, 3000));
     }
   }
 }
 
-if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/').replace(/^\//, '')}` || process.argv[1]?.endsWith('consortium.mjs')) {
-  const [, , outFile, csvDir] = process.argv;
-  try {
-    const csvs = {};
-    for (const [name, gid] of Object.entries(TABS))
-      csvs[name] = csvDir ? readFileSync(join(csvDir, `${name}.csv`), 'utf8') : await download(gid);
-    const built = buildConsortium(csvs);
-    const r = built.reports[0];
-    const sum = k => r.pairs.reduce((a, p) => a + (p[k] || 0), 0);
-    const summary = `${built.reports.length} reports, latest ${r.date} (${r.pairs.length} pairs, translated ${sum('translated')}, validated ${sum('validated')})`;
-    // Rewrite only when the sheet's content changed, so hourly runs don't create empty commits.
-    // fetchedAt therefore records when a change was last picked up.
-    let old = null; try { old = JSON.parse(readFileSync(outFile, 'utf8')) } catch {}
-    if (old && JSON.stringify({ ...old, fetchedAt: 0 }) === JSON.stringify({ fetchedAt: 0, ...built })) {
-      console.log(`Consortium sheet unchanged: ${summary}`);
-    } else {
-      const tmp = outFile + '.tmp';
-      writeFileSync(tmp, JSON.stringify({ fetchedAt: new Date().toISOString(), ...built }));
-      renameSync(tmp, outFile);
-      console.log(`Wrote ${outFile}: ${summary}`);
+export async function refreshSheet(outFile, csvDir) {
+  const csvs = {};
+  const warn = message => console.warn('::warning::Progress sheet ' + message);
+  const old = existsSync(outFile) ? JSON.parse(readFileSync(outFile, 'utf8')) : null;
+  await Promise.all(Object.entries(TABS).map(async ([name, gid]) => {
+    try {
+      csvs[name] = csvDir ? readFileSync(join(csvDir, name + '.csv'), 'utf8') : await download(gid);
+    } catch (error) {
+      warn(name + ' - ' + error.message);
     }
-  } catch (e) {
-    console.error('Consortium sheet update failed: ' + e.message + (existsSync(outFile) ? ' (kept the previous data)' : ''));
-    process.exit(1);
+  }));
+  const built = buildConsortium(csvs, old, warn);
+  const latest = built.reports[0];
+  const changed = Object.keys(TABS).filter(tab => {
+    const key = keyFor(tab);
+    return JSON.stringify(built[key]) !== JSON.stringify(old?.[key]);
+  });
+  // Preserve the content timestamp on retries and unchanged checks.
+  const fetchedAt = changed.length || !old?.fetchedAt ? new Date().toISOString() : old.fetchedAt;
+  const next = JSON.stringify({ fetchedAt, ...built });
+  if (JSON.stringify(old) !== next) {
+    writeFileSync(outFile + '.tmp', next);
+    renameSync(outFile + '.tmp', outFile);
+  }
+  console.log(`Progress sheet - ${Object.keys(TABS).length - (built.staleTabs?.length ?? 0)} of ${Object.keys(TABS).length} tabs read. ${built.reports.length} reports through ${latest.date}. ${changed.length ? 'Updated ' + changed.join(', ') : 'No data changes'}.`);
+  return changed;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    await refreshSheet(process.argv[2], process.argv[3]);
+  } catch (error) {
+    console.error('Progress sheet refresh failed. ' + error.message + '. Keeping the previous data.');
+    process.exitCode = 1;
   }
 }

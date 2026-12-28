@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync, readdirSync, mkdirSync, renameSync, exists
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateMeetings } from './biweekly.mjs';
+import { fileProgress } from './posteditme.mjs';
 //   consortium.json  optional 6th argument: output of consortium.mjs for the Consortium view
 process.env.TZ = 'Asia/Kolkata';
 const here = dirname(fileURLToPath(import.meta.url));
@@ -113,6 +114,10 @@ page = page.replace('@@CONSORTIUM@@', () => consortiumJson.replace(/</g, '\\u003
 const left = page.match(/\{\{[A-Z_]+\}\}/g);
 if (left) throw new Error('Unfilled template placeholders: ' + [...new Set(left)].join(', '));
 page = page.replace('@@BIWEEKLY@@', () => JSON.stringify(meetings).replace(/</g, '\\u003c'));
+if (!page.includes('@@POSTEDITME@@')) throw Error('Template has no @@POSTEDITME@@ slot');
+const progress = fileProgress(historyDir, offline ? null : pull);
+page = page.replace('@@POSTEDITME@@', () => JSON.stringify(progress).replace(/</g, '\\u003c'));
+if (progress) console.log('Included PostEditMe file progress for ' + progress.workspaces.length + ' workspaces as of ' + progress.asOf);
 
 if (!offline) {
   writeFileSync(join(historyDir, `${today}.json`), dataJson);
