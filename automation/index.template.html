@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">{{REFRESH_META}}<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COIL-D Operations Dashboard</title>
+<style>
+:root{color-scheme:light;--bg:#f1f5f9;--card:#fff;--ink:#16243b;--muted:#52647a;--line:#dce5ee;--nav:#102743;--accent:#175d9a;--post:#bc760d;--r1:#386bcc;--r2:#087d69;--soft:#eaf2fb;--shadow:0 2px 8px #1027430b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit}button,select{cursor:pointer}button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #4389df;outline-offset:3px}
+.hero{background:linear-gradient(115deg,#102743,#194a73);color:white;padding:26px max(20px,calc((100vw - 1320px)/2)) 30px}
+.hero-inner{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.eyebrow{font-size:12px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:#a9d3f4}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,4.2vw,49px);line-height:1.12;letter-spacing:-.045em;margin:5px 0 8px}
+.hero p{color:#d6e5f2}.hero-actions{display:flex;gap:8px;flex-wrap:wrap}
+button{border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--accent);padding:8px 12px;font-weight:650}
+.hero button{border-color:#7993ab;background:#ffffff12;color:white}.hero button:hover{background:#ffffff25}
+main{max-width:1360px;margin:auto;padding:22px 20px 42px;display:grid;gap:18px}
+.card,details.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);min-width:0}
+.card{padding:19px}.muted{color:var(--muted);font-size:13px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+h2{font-size:22px;letter-spacing:-.025em}h3{font-size:17px;letter-spacing:-.015em}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{padding:17px 18px;position:relative;overflow:hidden}.kpi:before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--tone,#385d83)}
+.kpi-label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--muted)}
+.kpi-value{font-size:clamp(30px,4vw,44px);line-height:1.15;font-weight:780;letter-spacing:-.04em;margin:5px 0}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;flex:none}.post{background:var(--post)}.r1{background:var(--r1)}.r2{background:var(--r2)}
+.charts{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(270px,1fr);gap:14px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:10px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.plot svg{display:block;width:100%;height:auto;max-height:310px}
+.trend-table{width:100%;border-collapse:collapse;font-size:13px}.trend-table th,.trend-table td{text-align:right;padding:7px 4px;border-top:1px solid var(--line)}.trend-table th:first-child,.trend-table td:first-child{text-align:left}
+.donut-wrap{display:grid;place-items:center;margin:16px 0}.donut{width:150px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center}
+.donut-core{background:white;border-radius:50%;width:108px;aspect-ratio:1;display:grid;place-content:center;text-align:center}.donut-core b{font-size:28px;line-height:1.2}.donut-core small{color:var(--muted)}
+.dist-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:8px 0;font-size:14px}.dist-row span{display:flex;align-items:center;gap:7px}
+.language-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:9px}
+.lang-card{text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);padding:12px;border-radius:12px;display:grid;gap:5px;min-width:0}
+.lang-card[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px #175d9a28;background:var(--soft)}
+.lang-card b{font-size:16px}.lang-card strong{font-size:25px;line-height:1.1}.lang-card small{font-weight:500;color:var(--muted)}
+.track{height:12px;border-radius:7px;display:flex;overflow:hidden;background:#e4ebf2;width:100%}.track i{height:100%;display:block;min-width:0}
+.lang-card .track{height:7px}.arch-card{border-style:dashed;background:#f8fafc}
+details.panel{padding:16px 19px}
+summary{cursor:pointer}details.panel>summary{font-size:20px;font-weight:750;letter-spacing:-.02em}
+details[open].panel>summary{margin-bottom:12px}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 14px}
+.toolbar label{font-size:13px;color:var(--muted);font-weight:650}
+select,input{background:white;color:var(--ink);border:1px solid #bccbda;border-radius:8px;padding:8px 10px;min-width:0}
+.rows{display:grid;gap:12px}.bar-row{display:grid;gap:5px;padding:9px 0;border-bottom:1px solid var(--line)}
+.row-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.row-head b{font-size:15px}.numbers{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px}.numbers b{color:var(--ink)}
+.member-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px}
+.member{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfdff;min-width:0}
+.member>summary{list-style-position:inside;font-weight:700}.member .track{margin:8px 0}
+.member .numbers{margin:5px 0}.member-meta{font-size:12px;color:var(--muted);margin:5px 0}
+.member-detail{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+.copy{font-size:12px;padding:5px 9px}.panel-copy{float:right;margin:0 0 8px 8px}
+.notice{border-left:3px solid #b88225;background:#fff8e9;padding:10px 12px;border-radius:5px;color:#62491e;font-size:13px}
+footer{color:var(--muted);font-size:12px;padding:4px 0}
+#toast{position:fixed;bottom:18px;right:18px;z-index:5;background:var(--nav);color:white;padding:10px 16px;border-radius:10px;box-shadow:var(--shadow)}
+[hidden]{display:none!important}
+@media(max-width:800px){.charts{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){main{padding:12px 10px 30px;gap:12px}.hero{padding:20px 14px}.card,details.panel{padding:13px}.kpi{padding:13px 11px}.language-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lang-card{padding:9px}.numbers{gap:7px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<style>
+.site-nav{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:8px;padding:9px max(20px,calc((100vw - 1320px)/2));flex-wrap:wrap}
+.site-nav button{border-color:transparent;background:transparent;color:var(--muted)}
+.site-nav button[aria-pressed=true]{background:var(--soft);color:var(--accent);border-color:#bbd2ea}
+body[data-view=recordings] .hero-actions{display:none}
+.rec-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.rec-kpi{padding:16px;border-top:4px solid var(--rec-tone,var(--accent))}
+.rec-kpi b{display:block;font-size:clamp(27px,4vw,43px);line-height:1.12;letter-spacing:-.04em;margin:5px 0}
+.rec-langs{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
+.rec-lang{display:grid;gap:5px;text-align:left;color:var(--ink);padding:13px;border-radius:12px}
+.rec-lang[aria-pressed=true]{background:var(--soft);border-color:var(--accent);box-shadow:0 0 0 2px #175d9a25}
+.rec-lang b{font-size:16px}.rec-lang small{color:var(--muted);font-weight:500}
+.rec-track{display:flex;height:11px;background:#e3eaf1;border-radius:7px;overflow:hidden}
+.rec-track i{display:block;height:100%}.rec-done{background:#087d69}.rec-pending{background:#bc760d}.rec-part{background:#386bcc}
+.rec-legend{display:flex;gap:15px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 0}
+.rec-legend span{display:flex;align-items:center;gap:6px}
+.rec-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr);gap:14px}
+.rec-domain{padding:10px 0;border-bottom:1px solid var(--line);display:grid;gap:5px}
+.rec-domain:last-child{border-bottom:0}
+.rec-line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rec-line b{font-size:15px}.rec-line small{color:var(--muted)}
+.rec-scroll{overflow:auto;max-width:100%}
+.rec-table{border-collapse:collapse;width:100%;font-size:13px}
+.rec-table th,.rec-table td{padding:9px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.rec-table th{color:var(--muted);font-size:12px;white-space:nowrap;background:#f5f8fb}
+.rec-table td{overflow-wrap:anywhere}
+.rec-table code{font-size:12px;word-break:break-word}
+.rec-tag{display:inline-block;padding:3px 7px;border-radius:6px;background:#edf3f9;color:#365674;font-size:11px;font-weight:650;white-space:normal}
+.rec-tag.warn{background:#fff1d6;color:#80530e}.rec-tag.good{background:#ddf3eb;color:#08644e}
+.rec-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.rec-actions input{flex:1;min-width:140px}
+.rec-note{font-size:13px;color:var(--muted);margin-top:8px}
+.rec-alert{padding:12px 14px;border-radius:10px;background:#fff7e6;border-left:3px solid #bc760d;color:#694a1b;font-size:13px}
+.rec-audit-status{min-width:155px;font-size:12px}
+@media(max-width:850px){.rec-layout{grid-template-columns:1fr}.rec-kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.rec-langs{grid-template-columns:repeat(2,minmax(0,1fr))}.rec-lang{padding:9px}.site-nav{padding:8px 10px}}
+</style>
+<style>
+.section-nav{padding-top:10px;padding-bottom:0;border-bottom:0;gap:4px}
+.section-nav button{border-radius:10px 10px 0 0;border:1px solid transparent;border-bottom:0;padding:9px 18px;font-size:15px}
+.section-nav button[aria-pressed=true]{background:var(--bg);border-color:var(--line);color:var(--ink)}
+.sub-nav{background:var(--bg);border-bottom:1px solid var(--line);align-items:center}
+.sub-label{font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+body[data-view=consortium] .hero-actions{display:none}
+.c-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px}
+.c-bar label{font-size:13px;color:var(--muted);font-weight:650}.c-spacer{flex:1}
+.c-attain{display:grid;gap:9px}.c-attain-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.c-attain-head b{font-size:17px}.c-attain-head span{font-weight:750;font-size:17px}
+.c-meter{height:14px;background:#e4ebf2;border-radius:8px;overflow:hidden}.c-meter i{display:block;height:100%;background:linear-gradient(90deg,#175d9a,#087d69);border-radius:8px}
+.c-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.c-kpi{padding:16px 18px;border-top:4px solid var(--tone,#385d83)}
+.c-kpi small{display:block;font-size:12px;font-weight:750;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.c-kpi b{display:block;font-size:clamp(26px,3.4vw,38px);line-height:1.15;letter-spacing:-.035em;margin:4px 0}
+.c-kpi span{font-size:13px;color:var(--muted)}.up{color:#087d69;font-weight:700}.down{color:#b0361f;font-weight:700}
+.c-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.c-legend span{display:inline-flex;align-items:center;gap:6px}
+.c-sw{display:inline-block;width:16px;height:10px;border-radius:3px}.c-val{background:#175d9a}.c-tr{background:#9cc3e6}.c-tg{background:#16243b;height:3px}
+.c-dash{background:repeating-linear-gradient(90deg,#5d97cf 0 5px,transparent 5px 8px);height:3px}.c-dot{background:repeating-linear-gradient(90deg,#16243b 0 2px,transparent 2px 5px)}
+.c-hollow{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid #175d9a;background:white}
+.c-pairs{display:grid;gap:2px}
+.c-pair{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr) minmax(230px,300px);gap:14px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.c-pair>div:first-child{line-height:1.25}.c-pnum{line-height:1.35}.c-pnum small{display:block}
+.c-pair:last-child{border-bottom:0}.c-pair b{display:block}.c-pair small{color:var(--muted);font-size:12px}
+.c-ptrack{position:relative;height:14px;background:#e4ebf2;border-radius:7px;overflow:visible}
+.c-ptrack .tr,.c-ptrack .va{position:absolute;left:0;top:0;bottom:0;border-radius:7px}.c-ptrack .tr{background:#9cc3e6}.c-ptrack .va{background:#175d9a}
+.c-ptrack .tg{position:absolute;top:-3px;bottom:-3px;width:3px;background:#16243b;border-radius:2px;box-shadow:0 0 0 1.5px white}
+.c-pnum{text-align:right;font-size:13px}.c-pnum b{font-size:14px}
+.c-tag{display:inline-block;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700;background:#ddf3eb;color:#08644e}
+.c-tag.warn{background:#fff1d6;color:#80530e}.c-tag.bad{background:#fde3dd;color:#8f2a17}.c-tag.info{background:#edf3f9;color:#365674}
+.c-scroll{overflow:auto;max-width:100%}
+.c-table{width:100%;border-collapse:collapse;font-size:13px}.c-table th,.c-table td{padding:8px 6px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}.c-table th{white-space:normal;vertical-align:bottom}
+.c-table th{color:var(--muted);font-size:12px;background:#f5f8fb;border-top:0}.c-table th:first-child,.c-table td:first-child,.c-table .l{text-align:left}
+.c-table tr.c-sel td{background:var(--soft)}.c-table tfoot td{font-weight:750}
+.c-mini{display:inline-block;width:44px;height:7px;background:#e4ebf2;border-radius:4px;vertical-align:middle;margin-right:6px;overflow:hidden}.c-mini i{display:block;height:100%;background:#175d9a}
+.c-other td{white-space:normal;min-width:90px}.c-other td small{display:block;color:var(--muted);font-size:11px}
+.c-history{margin-top:10px}.c-history summary{font-weight:700;color:var(--accent)}
+.c-check{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:start}
+.c-check:last-child{border-bottom:0}.c-check small{grid-column:2;color:var(--muted);font-size:12px}
+.c-group{font-weight:750;margin:12px 0 2px;font-size:14px;color:var(--ink)}
+.c-method p{margin:8px 0;font-size:14px;color:#33465d;max-width:95ch}
+.c-link{border:0;background:none;padding:0;color:var(--accent);font-weight:650;text-decoration:underline;cursor:pointer}
+#c-chart svg text{font:12px system-ui,sans-serif;fill:#52647a}
+@media(max-width:800px){.c-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.c-pair{grid-template-columns:1fr;gap:5px}.c-pnum{text-align:left}}
+@media print{.hero-actions,.site-nav,.c-bar button,.copy,#toast{display:none!important}body{background:white}.card{box-shadow:none;break-inside:avoid}details.c-history{display:none}}
+</style>
+<style>
+body[data-view=biweekly] .hero-actions{display:none}
+#biweekly-view{grid-template-columns:minmax(306px,27%) minmax(0,1fr);align-items:start}
+.bw-archive{position:sticky;top:16px;display:flex;flex-direction:column;max-height:calc(100vh - 32px);padding:17px 16px 10px}
+.bw-archive .section-head{margin-bottom:10px}
+.bw-filters{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;font-size:14px;margin-bottom:12px}
+#bw-list{overflow:auto;padding:4px;scrollbar-width:thin;scrollbar-color:#bbcada transparent;margin:0 -5px}
+#bw-list a{display:block;padding:12px 14px;color:var(--ink);text-decoration:none;border:1px solid transparent;border-radius:10px;line-height:1.35;font-weight:650;font-size:14px}
+#bw-list a:hover{background:#f5f8fb}
+#bw-list a:focus-visible{outline:2px solid var(--accent)}
+#bw-list a[aria-current]{background:var(--soft);border-color:#bbd2ea;box-shadow:inset 3px 0 var(--accent);color:var(--accent)}
+#bw-list time{display:block;color:var(--muted);font-size:12px;font-weight:600;margin-bottom:4px}
+#bw-list a[aria-current] time{color:var(--accent)}
+#bw-select{display:none}
+#bw-empty p{color:var(--muted);margin:6px 0 16px}
+#bw-detail{display:grid;gap:16px;min-width:0;overflow-wrap:anywhere}
+#bw-detail section{padding:21px 24px}
+.bw-summary .section-head{margin-bottom:6px}
+.bw-summary{scroll-margin-top:16px}
+.bw-date,.bw-tools{display:flex;align-items:center;gap:8px}
+.bw-date{font-weight:700;color:var(--accent);font-size:14px}
+#bw-title{font-size:clamp(23px,2.4vw,31px);line-height:1.24;letter-spacing:-.035em}
+#bw-targets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+#bw-targets div{border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:12px;padding:12px 14px;line-height:1.35;background:#fafcff}
+#bw-targets div:nth-child(2){border-top-color:var(--r2)}
+#bw-targets div:nth-child(3){border-top-color:var(--post)}
+#bw-targets b{display:block;font-size:clamp(25px,2.6vw,34px);letter-spacing:-.035em;line-height:1.15;margin:0 0 4px}
+.bw-summary h3{margin-top:20px}
+#bw-points{margin:7px 0 0;padding-left:20px;color:#293e56}
+#bw-points li{padding-left:3px;margin:0 0 8px}
+#bw-points li:last-child{margin-bottom:0}
+#bw-points li::marker{color:var(--accent)}
+#bw-note{margin-top:15px}
+.bw-table{table-layout:fixed;font-size:14px}
+.bw-table th,.bw-table td{white-space:normal;text-align:left;vertical-align:top;padding:11px 10px}
+.bw-table thead th:first-child{width:20%}
+.bw-table tbody th{font-size:14px;background:white;color:var(--ink);border-top:1px solid var(--line)}
+.bw-table tbody tr:first-child>*{border-top:0}
+#bw-follow thead th:last-child{width:20%}
+#bw-follow.no-timing tr>:last-child{display:none}
+#bw-follow tr>:last-child{color:var(--muted)}
+#bw-action-count{padding:3px 8px;background:var(--soft);color:var(--accent);border-radius:6px;vertical-align:middle}
+@media(max-width:950px){
+ #biweekly-view{grid-template-columns:minmax(0,1fr)}
+ .bw-archive{position:static;max-height:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+ .bw-archive .section-head{grid-column:1/-1;margin:0}
+ .bw-filters{margin:0}
+ #bw-list{display:none}
+ #bw-select{display:block;width:100%}
+}
+@media(max-width:640px){
+ .section-nav{padding:8px 4px 0;gap:1px;justify-content:center}
+ .section-nav button{padding:10px clamp(4px,2vw,12px);font-size:clamp(12px,3.55vw,15px)}
+ .bw-archive{grid-template-columns:minmax(0,1fr)}
+ #bw-detail{gap:12px}
+ #bw-detail section{padding:16px 14px}
+ .bw-summary .section-head{margin-bottom:12px}
+ #bw-targets{grid-template-columns:1fr;gap:6px;margin-top:12px}
+ #bw-targets div{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:6px;border-top-width:1px;border-top-color:var(--line)!important;border-left:3px solid var(--accent);padding:9px 10px;border-radius:8px}
+ #bw-targets div:nth-child(2){border-left-color:var(--r2)}
+ #bw-targets div:nth-child(3){border-left-color:var(--post)}
+ #bw-targets b{font-size:21px;margin:0}
+ .bw-table,.bw-table tbody,.bw-table tr,.bw-table td,.bw-table th{display:block}
+ .bw-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .bw-table tr{border-top:1px solid var(--line);padding:10px 0}
+ .bw-table tbody th,.bw-table td{border:0;padding:2px 0}
+ .bw-table tbody th{color:var(--accent)}
+ #bw-progress td:before,#bw-actions td:last-child:before{content:attr(data-heading) " · ";font-weight:650}
+ #bw-actions td:empty{display:none}
+}
+@media print{
+ .bw-archive,.bw-tools{display:none}
+ #biweekly-view,#bw-detail{display:block}
+ body[data-view=biweekly] .hero{color:var(--ink);background:white;padding:0 28px 12px}
+ body[data-view=biweekly] .hero :is(.eyebrow,p){color:var(--muted)}
+ body[data-view=biweekly] .hero h1{font-size:25px}
+ #biweekly-view{padding:0 20px}
+ #bw-detail,#bw-detail .bw-table{font-size:12px}
+ #bw-targets{margin-top:10px}
+ #bw-targets div{padding:6px 10px}
+ #bw-targets b{font-size:22px}
+ #bw-targets .muted{font-size:12px}
+ #bw-points li{margin-bottom:4px}
+ #bw-detail :is(h2,h3){font-size:17px;margin-top:5px}
+ #bw-detail .section-head{margin-bottom:6px}
+ #bw-detail .bw-table :is(th,td){padding:5px 7px;font-size:12px}
+ #bw-detail #bw-follow,#bw-detail .section-head{break-inside:avoid}
+ #bw-progress:not([hidden])+#bw-follow{break-before:page}
+ #bw-detail .card{border:0;break-inside:auto;padding:8px}
+ #bw-detail .section-head,#bw-detail h3{break-after:avoid}
+ #bw-detail tr,#bw-detail li,#bw-targets{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hero-inner">
+<div><div class="eyebrow">COIL-D · Operations</div><h1 id="hero-title">Task progress dashboard</h1><p id="hero-meta">Data as of <strong>{{AS_OF}}</strong> · PostEditMe · checked hourly</p></div>
+<div class="hero-actions"><button id="copy-all">Copy snapshot</button><button id="export">Download CSV</button></div>
+</div></header>
+<nav class="site-nav section-nav" aria-label="Dashboard sections">
+ <button data-site-view="consortium" data-section="consortium" aria-pressed="true">Consortium</button>
+ <button data-site-view="tasks" data-section="patna" aria-pressed="false">IIT Patna</button>
+ <button data-site-view="biweekly" data-section="biweekly" aria-pressed="false">Bi weekly updates</button>
+</nav>
+<nav class="site-nav sub-nav" id="patna-nav" aria-label="IIT Patna views" hidden><span class="sub-label">IIT Patna</span><button data-site-view="tasks" aria-pressed="true">Translation &amp; annotation</button><button data-site-view="recordings" aria-pressed="false">Speech recordings</button></nav>
+
+<main id="consortium-view" hidden>
+<div class="c-bar card">
+ <label for="c-report">Report</label><select id="c-report"></select>
+ <label for="c-inst">Institute</label><select id="c-inst"><option value="">All institutes</option></select>
+ <span class="c-spacer"></span>
+ <button id="c-csv">Download CSV</button><button id="c-print">Print / PDF</button>
+</div>
+<p class="notice" id="c-partial" hidden></p>
+<section class="card c-attain" aria-label="Target attainment"><div class="c-attain-head"><b id="c-attain-title"></b><span id="c-attain-value"></span></div><div class="c-meter"><i id="c-attain-bar"></i></div><p class="muted" id="c-attain-note"></p></section>
+<section class="c-kpis" id="c-kpis" aria-label="Key metrics"></section>
+<section class="card"><div class="section-head"><div><h2>Language pairs</h2><p class="muted">Validated sentences against each pair's target. The dark line marks the target; the lighter bar shows translated sentences still awaiting review.</p></div><div class="c-legend"><span><i class="c-sw c-val"></i>Validated</span><span><i class="c-sw c-tr"></i>Translated, awaiting review</span><span><i class="c-sw c-tg"></i>Target</span></div></div><div id="c-pairs" class="c-pairs"></div></section>
+<section class="card"><div class="section-head"><div><h2>Institutes</h2><p class="muted">Attainment caps each pair at its own target, so a surplus in one language cannot hide a shortfall in another.</p></div><button class="copy" data-c-copy="inst">Copy table</button></div><div class="c-scroll"><table class="c-table" id="c-inst-table"></table></div></section>
+<section class="card"><div class="section-head"><div><h2>Trend</h2><p class="muted" id="c-trend-note"></p></div><div class="c-legend"><span><i class="c-sw c-val"></i>Validated</span><span><i class="c-sw c-tr c-dash"></i>Translated</span><span><i class="c-sw c-tg c-dot"></i>Target</span><span><i class="c-hollow"></i>Partial or estimated report</span></div></div><div id="c-chart" class="plot"></div>
+<details class="c-history"><summary>All reports</summary><div class="c-scroll"><table class="c-table" id="c-history"></table></div></details></section>
+<section class="card"><div class="section-head"><div><h2>Needs attention</h2><p class="muted">Automatic checks on the selected report and the one before it.</p></div><button class="copy" data-c-copy="checks">Copy list</button></div><div id="c-checks"></div></section>
+<section class="card"><div class="section-head"><div><h2>Other deliverables</h2><p class="muted">Paragraph-level and conversation data, annotated corpora and speech recordings, as written in the sheet. Bars use the first figure of each entry.</p></div><button class="copy" data-c-copy="other">Copy table</button></div><div class="c-scroll"><table class="c-table c-other" id="c-other"></table></div></section>
+<section class="card c-method"><h2>Method &amp; sources</h2>
+<p><b>Source.</b> The consortium's progress sheet (COIL-D_Overall_Project_Status), read hourly from its shared CSV export. IIT Patna's file-level view comes from PostEditMe, which tracks files and stages rather than sentence totals.</p>
+<p><b>Attainment</b> = sum over pairs of min(validated, target) ÷ sum of targets. <b>Shortfall</b> = target − validated where below target. <b>Awaiting review</b> = translated − validated. <b>Weekly pace needed</b> = remaining shortfall ÷ weeks left to the deadline.</p>
+<p><b>Reading the sheet.</b> Each fortnightly report is read from its pair rows. Where a cell lists domains ("AGRI - 5099 EDU - 9242 …") the domain figures are added up and marked as an estimate; figures in brackets (word counts, breakdowns) are ignored; a stated "Total" is used as given. Values more than three times a pair's target are treated as unreadable. When a pair is missing from a report, its previous figure is carried forward for the totals and the report is marked partial.</p>
+<p><b>Before mid-2026</b> the sheet was kept as free text and its institute totals often disagree with the pair rows, so older points in the trend are approximate.</p>
+<p class="muted" id="c-fetched"></p></section>
+<footer>COIL-D · Consortium progress sheet · <span id="c-foot"></span></footer>
+</main>
+
+<main id="recording-view" hidden>
+<section class="rec-kpis" id="rec-kpis" aria-label="Recording summary"></section>
+<details class="panel" open>
+<summary>Language readiness</summary>
+<div class="rec-actions"><button class="copy" data-rec-copy="summary">Copy summary</button></div>
+<p class="muted">Select a language to filter the charts and action lists. Counts use the visible uploaded-batch rows.</p>
+<div class="rec-langs" id="rec-langs"></div>
+</details>
+<div class="rec-layout">
+<section class="card">
+<div class="section-head"><div><h2>Domain recording progress</h2><p class="muted" id="rec-scope-label"></p></div><button class="copy" data-rec-copy="domains">Copy</button></div>
+<div class="rec-legend"><span><i class="dot rec-done"></i>Recorded</span><span><i class="dot rec-pending"></i>Pending</span></div>
+<div id="rec-domains"></div>
+</section>
+<section class="card">
+<div class="section-head"><h2>Coverage checks</h2><button class="copy" data-rec-copy="checks">Copy</button></div>
+<div id="rec-checks"></div>
+</section>
+</div>
+<details class="panel" open>
+<summary>Pending uploaded batches</summary>
+<div class="rec-actions"><label for="rec-domain">Domain</label><select id="rec-domain"></select><input id="rec-search" type="search" placeholder="Find a batch or folder ID" aria-label="Search pending batches"><button class="copy" data-rec-copy="pending">Copy</button><button class="copy" id="rec-pending-csv">Download CSV</button></div>
+<p class="muted">These batches already appear in Dhravani. Finish recording the pending sentences and validate the audio. Avoid uploading duplicates.</p>
+<div class="rec-scroll"><table class="rec-table"><thead><tr><th>Language</th><th>Domain</th><th>Batch / folder</th><th>Recorded</th><th>Pending</th></tr></thead><tbody id="rec-pending"></tbody></table></div>
+</details>
+<details class="panel">
+<summary>Source-script upload checklist</summary>
+<div class="rec-actions"><button class="copy" data-rec-copy="sources">Copy</button><button class="copy" id="rec-source-csv">Download CSV</button></div>
+<p class="muted">Reference slots are matched across the five IIT Patna languages. Export the translated, reviewed and validated file from PostEditMe, then check the Dhravani batch contents before uploading. Domain labels alone cannot prove a script match.</p>
+<div class="rec-actions"><label for="rec-source-domain">Domain</label><select id="rec-source-domain"></select><input id="rec-source-search" type="search" placeholder="Search source or split" aria-label="Search source checklist"></div>
+<div class="rec-scroll"><table class="rec-table"><thead><tr><th>Language</th><th>Domain</th><th>Reference source</th><th>Split</th><th>Evidence / next action</th></tr></thead><tbody id="rec-sources"></tbody></table></div>
+<div class="rec-actions"><button class="copy" id="rec-prev">Previous</button><span class="muted" id="rec-page"></span><button class="copy" id="rec-next">Next</button></div>
+<p class="rec-note">Education uses IDX 0 for the eight listed courses. Home science appears as an extra example and is outside that eight-course list. Governance references were labelled IIT Delhi, so confirm IIT Patna ownership. The listed judiciary splits need voice-slot confirmation.</p>
+</details>
+<details class="panel">
+<summary>Upload and validation guidance</summary>
+<ol>
+<li>Confirm the same source and split in each language. Use the validated translation from PostEditMe.</li>
+<li>Check whether the source is already uploaded in Dhravani. Match the text and split, not just the domain or batch number.</li>
+<li>Upload only missing validated scripts. Assign recorders and complete the pending sentences in existing batches.</li>
+<li>Review audio and accepted takes. Judiciary needs two male and two female slots. The brief identifies two female slots as pending and describes the existing male voice as tentative.</li>
+</ol>
+<p class="rec-note">The supplied Hindi and Odia statistics show zero recordings. Their batch-level lists were not supplied, so their exact missing uploads remain unverified. The dashboard does not upload or synchronize files.</p>
+</details>
+<footer>COIL-D · Dhravani supplied snapshot · Recording counts are sentence counts, excluding extra takes.</footer>
+</main>
+
+<main id="translation-view">
+<section aria-label="Overall current summary" class="kpis" id="kpis"></section>
+<details class="panel" open><summary>Language overview</summary>
+<button class="copy panel-copy" data-copy="languages">Copy</button>
+<p class="muted" style="margin-bottom:10px">Select a language to focus the charts and member view. Archived figures are kept separate.</p>
+<div class="language-grid" id="languages"></div></details>
+<div class="charts">
+<details class="panel" open><summary>Workflow trend</summary><div class="section-head"><p class="muted" id="trend-scope">All workspaces</p><button class="copy" data-copy="trend">Copy</button></div>
+<div class="legend" id="trend-legend"></div><div class="plot" id="plot"></div><div id="trend-table"></div>
+<p class="muted" style="margin-top:8px">{{PREV_NOTE}}</p></details>
+<details class="panel" open><summary>Current stage mix</summary><div class="section-head"><p class="muted">File distribution</p><button class="copy" data-copy="mix">Copy</button></div>
+<div id="mix"></div></details>
+</div>
+
+<details class="panel" open><summary>Project stage bars</summary>
+<button class="copy panel-copy" data-copy="projects">Copy</button>
+<div class="toolbar"><label for="scope">Workspace</label><select id="scope"></select></div>
+<div class="legend" id="project-legend"></div><div id="project-bars" class="rows"></div></details>
+<details class="panel" open><summary>Active contributor activity</summary>
+<button class="copy panel-copy" data-copy="members">Copy</button>
+<p class="muted">Only people with a recorded submission, approval or in-progress action are shown. Review 2 is credited to the last Review 1 reviewer for tracking. Final reviewers are unassigned in the supplied data.</p>
+<div class="toolbar"><label for="search">Find a member</label><input id="search" type="search" placeholder="Search names"></div>
+<div id="member-groups"></div></details>
+<details class="panel"><summary>Data coverage and archived workspaces</summary>
+<button class="copy panel-copy" data-copy="coverage">Copy</button>
+<div id="coverage"></div>
+<p class="notice">Counts reflect the supplied snapshot. File-level stages and archived assignment totals use different units. Updated automatically from PostEditMe; checked every hour.</p></details>
+<footer>COIL-D · File-level workflow monitoring · Data as of {{AS_OF}}</footer>
+</main>
+<main id="biweekly-view" hidden>
+ <aside class="card bw-archive" aria-label="Meeting archive">
+  <div class="section-head">
+   <h2>Meeting archive</h2>
+   <span id="bw-count" class="muted" role="status"></span>
+  </div>
+  <div class="bw-filters">
+   <input type="search" id="bw-search" aria-label="Search meeting minutes" placeholder="Search minutes">
+   <select id="bw-year" aria-label="Filter by year"><option value="">All years</option></select>
+  </div>
+  <select id="bw-select" aria-label="Choose a meeting"></select>
+  <div id="bw-list"></div>
+ </aside>
+ <div id="bw-empty" class="card" hidden>
+  <h2>No matching meetings</h2>
+  <p>Try a different year or search term.</p>
+  <button id="bw-reset">Clear filters</button>
+ </div>
+ <article id="bw-detail" aria-labelledby="bw-title">
+  <section class="card bw-summary">
+   <div class="section-head">
+    <div class="bw-date">
+     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M7 14h2m3 0h1m3 0h1m-10 3h2m3 0h1"/>
+     </svg>
+     <span id="bw-date"></span><span id="bw-latest" class="c-tag">Latest</span>
+    </div>
+    <div class="bw-tools"><button id="bw-copy" class="copy">Copy update</button><button id="bw-print" class="copy">Print / PDF</button></div>
+   </div>
+   <h2 id="bw-title" aria-live="polite"></h2>
+   <div id="bw-targets" aria-label="Meeting targets"></div>
+   <h3>Highlights and decisions</h3>
+   <ul id="bw-points"></ul>
+   <p id="bw-note" class="notice"></p>
+  </section>
+  <section class="card" id="bw-progress">
+   <div class="section-head"><div><h2>Institute updates</h2><p class="muted">Only work reported at this meeting is shown. A dash means no update was recorded.</p></div></div>
+   <table class="c-table bw-table" aria-label="Institute updates">
+    <thead><tr><th>Institute</th><th>Speech recording</th><th>PoS and NER review</th></tr></thead>
+    <tbody id="bw-institutes"></tbody>
+   </table>
+  </section>
+  <section class="card" id="bw-follow">
+   <div class="section-head">
+    <div><h2>Action items <span id="bw-action-count" class="muted"></span></h2><p class="muted">Assignments and timing as recorded at the meeting. Completion is unverified.</p></div>
+    <button class="copy" id="bw-csv">Download CSV</button>
+   </div>
+   <table class="c-table bw-table" aria-label="Action items">
+    <thead><tr><th>Responsible team</th><th>Follow-up</th><th>Timing</th></tr></thead>
+    <tbody id="bw-actions"></tbody>
+   </table>
+  </section>
+  <footer id="bw-source"></footer>
+ </article>
+</main>
+<script type="application/json" id="bw-data">@@BIWEEKLY@@</script>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script type="application/json" id="cons-data">@@CONSORTIUM@@</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+let C=null;try{C=JSON.parse($("cons-data").textContent)}catch(e){}
+if(!C||!C.reports||!C.reports.length){$("consortium-view").innerHTML='<section class="card"><h2>Consortium data is not available yet</h2><p class="muted">The progress sheet could not be read during the last update. The IIT Patna views are unaffected.</p></section>';window.CONSORTIUM_META="Consortium progress sheet · not available";return}
+const IN=n=>n==null||isNaN(n)?"–":Math.round(n).toLocaleString("en-IN");
+const SIGN=n=>(n>0?"+":n<0?"−":"±")+IN(Math.abs(n));
+const pct=x=>(x*100).toFixed(1)+"%";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const dlabel=d=>{const p=d.split("-");return `${+p[2]} ${MON[p[1]-1]} ${p[0]}`};
+const short=d=>{const p=d.split("-");return `${+p[2]} ${MON[p[1]-1]} '${p[0].slice(2)}`};
+const R=C.reports;                                        // newest first
+const universe=R[0].pairs.map(p=>p.pair);                 // the pairs of the latest report
+const info=new Map(R[0].pairs.map(p=>[p.pair,{inst:p.inst,target:p.target}]));
+const insts=[...new Set(R[0].pairs.map(p=>p.inst))];
+
+// Every report with all current pairs: missing pairs carry their previous figures forward
+const filled=[];{const last=new Map();
+ for(const r of [...R].reverse()){
+  const by=new Map(r.pairs.map(p=>[p.pair,p]));let carried=0,est=0;const rows=[];
+  for(const name of universe){const p=by.get(name),i=info.get(name);
+   if(p&&(p.translated!=null||p.validated!=null)){
+    const row={inst:i.inst,pair:name,target:p.target||i.target,translated:p.translated??p.validated,validated:p.validated??p.translated,est:!!p.q,carried:false};
+    if(p.q)est++;last.set(name,row);rows.push(row);
+   }else{carried++;const prev=last.get(name);rows.push(prev?{...prev,carried:true,est:false}:{inst:i.inst,pair:name,target:i.target,translated:0,validated:0,carried:true,est:false});}
+  }
+  filled.push({date:r.date,rows,carried,est,reported:universe.length-carried,instTotals:r.instTotals||{}});
+ }
+ filled.reverse();}
+let sel=0,inst="";
+const scope=rows=>rows.filter(r=>!inst||r.inst===inst);
+function totals(rows){const t={T:0,tr:0,va:0,att:0,short:0,below:0,await:0,n:rows.length};
+ for(const r of rows){const tg=r.target||0,v=r.validated||0,tr=r.translated||0;t.T+=tg;t.tr+=tr;t.va+=v;t.att+=Math.min(v,tg);const s=Math.max(0,tg-v);t.short+=s;if(s>0)t.below++;t.await+=Math.max(0,tr-v)}
+ t.ratio=t.T?t.att/t.T:0;return t}
+
+// controls
+$("c-report").innerHTML=filled.map((f,i)=>`<option value="${i}">${dlabel(f.date)}${i===0?" (latest)":""}${f.carried?` · ${f.reported}/${universe.length} pairs`:""}</option>`).join("");
+$("c-inst").innerHTML+=insts.map(i=>`<option>${esc(i)}</option>`).join("");
+$("c-report").onchange=e=>{sel=+e.target.value;render()};
+$("c-inst").onchange=e=>{inst=e.target.value;render()};
+$("c-print").onclick=()=>window.print();
+const fetched=new Date(C.fetchedAt).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+window.CONSORTIUM_META=`Sheet report of ${dlabel(R[0].date)} · sheet checked hourly`;
+$("c-fetched").textContent=`The sheet is checked every hour; its last change was picked up on ${fetched} IST. ${R.length} dated reports, ${dlabel(R[R.length-1].date)} to ${dlabel(R[0].date)}.`;
+$("c-foot").textContent=`Report of ${dlabel(R[0].date)} · last sheet change picked up ${fetched} IST`;
+
+function render(){
+ const f=filled[sel],prev=filled[sel+1],rows=scope(f.rows),t=totals(rows),pt=prev?totals(scope(prev.rows)):null;
+ const where=inst||"Consortium";
+ // partial / estimate notice
+ const pc=rows.filter(r=>r.carried).length,pe=rows.filter(r=>r.est).length,msg=[];
+ if(pc)msg.push(`This report does not list ${pc} of ${rows.length} pairs; their previous figures are used.`);
+ if(pe)msg.push(`${pe} figures were added up from domain lists and are estimates.`);
+ $("c-partial").hidden=!msg.length;$("c-partial").textContent=msg.join(" ");
+ // attainment
+ $("c-attain-title").textContent=`${where} target attainment (${dlabel(f.date)})`;
+ $("c-attain-value").textContent=`${pct(t.ratio)} (${IN(t.att)} / ${IN(t.T)})`;
+ $("c-attain-bar").style.width=Math.min(100,t.ratio*100)+"%";
+ $("c-attain-note").textContent=`${rows.length-pc} of ${rows.length} pairs reported · ${t.below?`${t.below} below target`:"every pair at or above target"}`;
+ // KPIs
+ const days=Math.ceil((new Date(C.deadline+"T23:59:59+05:30")-Date.now())/864e5),since=prev?` since ${short(prev.date)}`:"";
+ const d=(a,b)=>pt?`<span class="${a-b>=0?"up":"down"}">${a-b>=0?"▲":"▼"} ${SIGN(a-b)}</span><span>${since}</span>`:"<span>first report</span>";
+ const k=[
+  ["Target attainment",pct(t.ratio),`<span>${IN(t.att)} of ${IN(t.T)} sentences</span>`,"#175d9a"],
+  ["Reviewed & validated",IN(t.va),d(t.va,pt?.va),"#087d69"],
+  ["Translated from scratch",IN(t.tr),d(t.tr,pt?.tr),"#386bcc"],
+  ["Shortfall to target",IN(t.short),`<span>${t.below} of ${t.n} pairs below target</span>`,t.short?"#bc760d":"#087d69"],
+  ["Awaiting review",IN(t.await),`<span>${t.tr?pct(t.va/t.tr):"–"} of translated is validated</span>`,"#6b5bb5"],
+  [`Days to ${dlabel(C.deadline)}`,days>0?IN(days):"Passed",`<span>${t.short?(days>0?`Need ~${IN(t.short/Math.max(1,days/7))} validated/week`:`${IN(t.short)} still short`):"All targets met"}</span>`,"#52647a"]];
+ $("c-kpis").innerHTML=k.map(([a,b,c,tone])=>`<article class="card c-kpi" style="--tone:${tone}"><small>${a}</small><b>${b}</b>${c}</article>`).join("");
+ renderPairs(rows,prev);renderInstitutes(f,prev);renderChart();renderHistory();renderChecks(f,prev);
+}
+function rowPrev(prev,r){return prev?prev.rows.find(x=>x.pair===r.pair):null}
+function renderPairs(rows,prev){
+ const max=Math.max(...rows.map(r=>Math.max(r.translated||0,r.target||0)))*1.04||1;
+ const sorted=[...rows].sort((a,b)=>(a.validated/(a.target||1))-(b.validated/(b.target||1)));
+ $("c-pairs").innerHTML=sorted.map(r=>{const s=Math.max(0,r.target-r.validated),ratio=r.validated/(r.target||1),p=rowPrev(prev,r),dv=p?r.validated-p.validated:0;
+  const tags=(r.carried?' <span class="c-tag info">not in this report</span>':"")+(r.est?' <span class="c-tag info">estimate</span>':"");
+  return `<div class="c-pair"><div><b>${esc(r.pair)}</b><small>${esc(r.inst)}</small></div>
+  <div class="c-ptrack" role="img" aria-label="${esc(r.pair)}: ${IN(r.validated)} validated of ${IN(r.target)} target, ${IN(r.translated)} translated"><i class="tr" style="width:${r.translated/max*100}%"></i><i class="va" style="width:${r.validated/max*100}%"></i><i class="tg" style="left:calc(${r.target/max*100}% - 1px)"></i></div>
+  <div class="c-pnum"><div><b>${IN(r.validated)}</b> / ${IN(r.target)} ${s?`<span class="c-tag warn">${IN(s)} short</span>`:`<span class="c-tag">Met · ${pct(ratio)}</span>`}${tags}</div><small>Translated ${IN(r.translated)}${p&&dv?` · validated <span class="${dv>0?"up":"down"}">${SIGN(dv)}</span>`:""}</small></div></div>`}).join("");
+}
+function instRows(f,prev){return insts.map(i=>{const rs=f.rows.filter(r=>r.inst===i),t=totals(rs),p=prev?totals(prev.rows.filter(r=>r.inst===i)):null;return {i,rs,t,dv:p?t.va-p.va:null}})}
+function renderInstitutes(f,prev){
+ const all=totals(f.rows),pa=prev?totals(prev.rows):null;
+ $("c-inst-table").innerHTML=`<thead><tr><th>Institute</th><th>Pairs</th><th>Target</th><th>Translated</th><th>Validated</th><th>Attainment</th><th>Short</th><th>Awaiting review</th><th>Change</th><th class="l"></th></tr></thead><tbody>`+
+ instRows(f,prev).map(({i,rs,t,dv})=>`<tr class="${inst===i?"c-sel":""}"><td><b>${esc(i)}</b></td><td>${rs.length}</td><td>${IN(t.T)}</td><td>${IN(t.tr)}</td><td>${IN(t.va)}</td><td><span class="c-mini"><i style="width:${t.ratio*100}%"></i></span>${pct(t.ratio)}</td><td>${t.short?`<span class="c-tag warn">${IN(t.short)}</span>`:"0"}</td><td>${IN(t.await)}</td><td>${dv==null?"–":dv?`<span class="${dv>0?"up":"down"}">${SIGN(dv)}</span>`:"0"}</td><td class="l">${i==="IIT Patna"?'<button class="c-link" data-goto="tasks">File-level detail</button>':""}</td></tr>`).join("")+
+ `</tbody><tfoot><tr><td>Consortium</td><td>${f.rows.length}</td><td>${IN(all.T)}</td><td>${IN(all.tr)}</td><td>${IN(all.va)}</td><td>${pct(all.ratio)}</td><td>${IN(all.short)}</td><td>${IN(all.await)}</td><td>${pa?SIGN(all.va-pa.va):"–"}</td><td></td></tr></tfoot>`;
+}
+function renderChart(){
+ const pts=[...filled].reverse().map(f=>({f,t:totals(scope(f.rows)),x:new Date(f.date).getTime()}));
+ const W=960,H=300,L=58,Rr=16,T=14,B=34,x0=pts[0].x,x1=pts[pts.length-1].x;
+ const ymax=Math.max(...pts.map(p=>Math.max(p.t.T,p.t.tr)))*1.06||1;
+ const X=x=>L+(x-x0)/((x1-x0)||1)*(W-L-Rr),Y=v=>T+(1-v/ymax)*(H-T-B);
+ const fmt=v=>v>=1e5?(v/1e5).toFixed(v>=1e6?1:1)+"L":IN(v);
+ let g="";for(let i=0;i<=5;i++){const v=ymax/5*i;g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e4ebf2"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`}
+ // date ticks: first, last and evenly spaced ones that don't crowd them
+ const ticks=[];const want=6;for(let i=0;i<want;i++){const tx=x0+(x1-x0)*i/(want-1);const near=pts.reduce((a,p)=>Math.abs(p.x-tx)<Math.abs(a.x-tx)?p:a);if(!ticks.includes(near))ticks.push(near)}
+ g+=ticks.map((p,i)=>`<text x="${X(p.x)}" y="${H-10}" text-anchor="${i===0?"start":i===ticks.length-1?"end":"middle"}">${short(p.f.date)}</text>`).join("");
+ const line=(k,attrs)=>`<path d="${pts.map((p,i)=>(i?"L":"M")+X(p.x).toFixed(1)+" "+Y(p.t[k]).toFixed(1)).join(" ")}" fill="none" ${attrs}/>`;
+ const cur=filled[sel],cx=X(new Date(cur.date).getTime());
+ g+=`<line x1="${cx}" x2="${cx}" y1="${T}" y2="${H-B}" stroke="#bc760d" stroke-dasharray="3 3"/>`;
+ g+=line("T",'stroke="#16243b" stroke-width="1.5" stroke-dasharray="2 4"')+line("tr",'stroke="#5d97cf" stroke-width="2" stroke-dasharray="6 4"')+line("va",'stroke="#175d9a" stroke-width="2.5"');
+ g+=pts.map(p=>{const hol=p.f.carried||p.f.est,tip=`${dlabel(p.f.date)}: validated ${IN(p.t.va)}, translated ${IN(p.t.tr)}, ${pct(p.t.ratio)} of target${p.f.carried?` · ${p.f.reported}/${universe.length} pairs reported`:""}${p.f.est?` · ${p.f.est} estimated figures`:""}`;
+  return `<g data-c-report="${filled.indexOf(p.f)}" style="cursor:pointer"><circle cx="${X(p.x)}" cy="${Y(p.t.va)}" r="${p.f===cur?5.5:3.6}" fill="${hol?"white":"#175d9a"}" stroke="#175d9a" stroke-width="2"><title>${esc(tip)}</title></circle></g>`}).join("");
+ $("c-chart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc((inst||"Consortium")+" validated and translated sentences over "+pts.length+" reports")}">${g}</svg>`;
+ const hol=filled.filter(f=>f.carried||f.est).length;
+ $("c-trend-note").textContent=`${filled.length} fortnightly reports, ${dlabel(filled[filled.length-1].date)} to ${dlabel(filled[0].date)}. ${hol} are partial or include estimates (hollow points). Click a point to open that report.`;
+}
+function renderHistory(){
+ $("c-history").innerHTML=`<thead><tr><th>Report</th><th>Pairs reported</th><th>Translated</th><th>Validated</th><th>Attainment</th><th>Validated change</th><th class="l">Notes</th></tr></thead><tbody>`+
+ filled.map((f,i)=>{const t=totals(scope(f.rows)),p=filled[i+1]?totals(scope(filled[i+1].rows)):null,dv=p?t.va-p.va:null;
+  return `<tr class="${i===sel?"c-sel":""}"><td><button class="c-link" data-c-report="${i}">${dlabel(f.date)}</button></td><td>${f.reported}/${universe.length}</td><td>${IN(t.tr)}</td><td>${IN(t.va)}</td><td>${pct(t.ratio)}</td><td>${dv==null?"–":`<span class="${dv>=0?"up":"down"}">${SIGN(dv)}</span>`}</td><td class="l">${[f.carried?"partial":"",f.est?`${f.est} estimated`:""].filter(Boolean).join(", ")}</td></tr>`}).join("")+"</tbody>";
+}
+let checkText="";
+function renderChecks(f,prev){
+ const rows=scope(f.rows),groups=[],add=(title,tone,items)=>{if(items.length)groups.push({title,tone,items})};
+ add("Below target","warn",rows.filter(r=>r.validated<r.target).map(r=>[`${r.pair} (${r.inst}) is ${IN(r.target-r.validated)} validated sentences short`,`${IN(r.validated)} of ${IN(r.target)} · ${pct(r.validated/r.target)}`]));
+ if(prev){const down=[];for(const r of rows){if(r.carried)continue;const p=rowPrev(prev,r);if(!p)continue;
+   for(const [k,lab] of [["translated","translated"],["validated","validated"]])if(r[k]<p[k])down.push([`${r.pair} (${r.inst}): ${lab} went down by ${IN(p[k]-r[k])}`,`${IN(p[k])} on ${dlabel(prev.date)} → ${IN(r[k])} on ${dlabel(f.date)}. Totals should not fall; one of the two entries needs checking.`])}
+  add("Figures went down","bad",down)}
+ add("Validated is higher than translated","bad",rows.filter(r=>!r.carried&&r.validated>r.translated).map(r=>[`${r.pair} (${r.inst})`,`${IN(r.validated)} validated vs ${IN(r.translated)} translated`]));
+ const mism=[];for(const i of insts){if(inst&&i!==inst)continue;const it=f.instTotals[i];const rs=f.rows.filter(r=>r.inst===i);if(!it||rs.some(r=>r.carried||r.est))continue;
+  for(const k of ["translated","validated"]){const s=rs.reduce((a,r)=>a+r[k],0);if(it[k]!=null&&Math.abs(it[k]-s)>Math.max(50,s*.001))mism.push([`${i}: the "Total ${k}" column says ${IN(it[k])}`,`Its pairs add up to ${IN(s)} (difference ${SIGN(it[k]-s)}).`])}}
+ add("Institute total disagrees with its pairs","bad",mism);
+ const stale=[];for(const r of rows){if(r.carried)continue;if(r.validated>=r.target&&r.translated<=r.validated)continue;let n=1;
+   for(let j=sel+1;j<filled.length;j++){const p=filled[j].rows.find(x=>x.pair===r.pair);if(p.carried)continue;if(p.translated===r.translated&&p.validated===r.validated){n++}else break}
+   if(n>=4)stale.push([`${r.pair} (${r.inst}): identical figures in ${n} reports in a row`,`${r.validated<r.target?`${IN(r.target-r.validated)} short`:""}${r.validated<r.target&&r.translated>r.validated?", ":""}${r.translated>r.validated?`${IN(r.translated-r.validated)} awaiting review`:""} — may be copied forward rather than updated.`])}
+ add("Unchanged for a long time","info",stale);
+ add("Not in this report","info",rows.filter(r=>r.carried).map(r=>[`${r.pair} (${r.inst})`,"Previous figures used for totals."]));
+ add("Estimated figures","info",rows.filter(r=>r.est).map(r=>[`${r.pair} (${r.inst})`,"Added up from a list of domain figures."]));
+ $("c-checks").innerHTML=groups.length?groups.map(g=>`<div class="c-group">${esc(g.title)} (${g.items.length})</div>`+g.items.map(([a,b])=>`<div class="c-check"><span class="c-tag ${g.tone}">${g.tone==="bad"?"Check":g.tone==="warn"?"Short":"Note"}</span><span>${esc(a)}</span><small>${esc(b)}</small></div>`).join("")).join(""):'<p class="muted">No issues found for this report.</p>';
+ checkText=groups.map(g=>g.title+"\n"+g.items.map(([a,b])=>"- "+a+": "+b).join("\n")).join("\n\n");
+}
+// other deliverables
+const okey=(i,p)=>i+"|"+(i==="MIT Manipal"&&!/-/.test(p)?"Tamil-"+p:p);
+const idx=a=>new Map((a||[]).map(r=>[okey(r.inst,r.pair),r]));
+const P=idx(C.paragraph?.rows),V=idx(C.conversation?.rows),A=idx(C.annotated),S=idx(C.asr);
+const first=s=>{const m=String(s||"").replace(/\([^)]*\)/g," ").match(/\d[\d,]*/);return m?+m[0].replace(/,/g,""):null};
+function otherRows(){return R[0].pairs.filter(p=>!inst||p.inst===inst).map(p=>{const k=okey(p.inst,p.pair);return {p,par:P.get(k),con:V.get(k),ann:A.get(k),asr:S.get(k)}})}
+function renderOther(){
+ const cell=(txt,target)=>{if(!txt)return "–";const n=first(txt);return `${target&&n!=null?`<span class="c-mini"><i style="width:${Math.min(100,n/target*100)}%"></i></span>`:""}${esc(n!=null?IN(n):txt)}${txt&&String(n)!==String(txt).replace(/,/g,"").trim()?`<small>${esc(txt)}</small>`:""}`};
+ const pd=C.paragraph?.date?` (${short(C.paragraph.date)})`:"";
+ $("c-other").innerHTML=`<thead><tr><th>Institute</th><th class="l">Pair</th><th class="l">Paragraphs translated${pd}</th><th class="l">Paragraphs validated</th><th class="l">Conversations translated</th><th class="l">Conversations validated</th><th class="l">Annotated (PoS/NER)</th><th class="l">Speech sentences</th><th class="l">Speech duration</th></tr></thead><tbody>`+
+ otherRows().map(({p,par,con,ann,asr})=>`<tr><td>${esc(p.inst)}</td><td class="l"><b>${esc(p.pair)}</b></td><td class="l">${cell(par?.translated,par?.target||2000)}</td><td class="l">${cell(par?.validated,par?.target||2000)}</td><td class="l">${cell(con?.translated)}</td><td class="l">${cell(con?.validated)}</td><td class="l">${cell(ann?.total)}</td><td class="l">${cell(asr?.sentences)}</td><td class="l">${esc(asr?.hours||"–")}</td></tr>`).join("")+"</tbody>";
+}
+// copy & export
+let tt;function toast(s){const el=$("toast");el.textContent=s;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,1800)}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast("Copied to clipboard")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove();toast("Copied to clipboard")}}
+const tableText=id=>[...$(id).querySelectorAll("tr")].map(tr=>[...tr.children].map(td=>{const c=td.cloneNode(true);c.querySelectorAll("small").forEach(s=>s.remove());return c.innerText.trim()}).join("\t")).join("\n");
+$("c-csv").onclick=()=>{const f=filled[sel],prev=filled[sel+1];
+ const q=v=>/[",\n]/.test(String(v))?`"${String(v).replace(/"/g,'""')}"`:v;
+ const lines=[["Report","Institute","Pair","Target","Translated","Validated","Attainment %","Shortfall","Awaiting review","Validated change","Notes"].join(",")];
+ for(const r of scope(f.rows)){const p=rowPrev(prev,r);lines.push([f.date,r.inst,r.pair,r.target,r.translated,r.validated,(Math.min(1,r.validated/r.target)*100).toFixed(1),Math.max(0,r.target-r.validated),Math.max(0,r.translated-r.validated),p?r.validated-p.validated:"",[r.carried?"not in report":"",r.est?"estimate":""].filter(Boolean).join("; ")].map(q).join(","))}
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv"}));a.download=`coil-d-consortium-${f.date}${inst?"-"+inst.replace(/\W+/g,"-"):""}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+document.addEventListener("click",e=>{
+ const r=e.target.closest("[data-c-report]");if(r){sel=+r.dataset.cReport;$("c-report").value=sel;render();$("c-attain-title").scrollIntoView({behavior:"smooth",block:"center"});return}
+ const g=e.target.closest("[data-goto]");if(g){location.hash=g.dataset.goto;return}
+ const c=e.target.closest("[data-c-copy]");if(c){const k=c.dataset.cCopy;copy(k==="checks"?checkText:tableText(k==="inst"?"c-inst-table":"c-other"))}
+});
+$("c-inst").addEventListener("change",renderOther);
+render();renderOther();
+})();
+</script>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+(function(){
+"use strict";
+const D=JSON.parse(document.getElementById("data").textContent), P=D.projects,R=D.records,A=D.archive;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const labels=["Post-edit","Review 1","Review 2"],colors=["#bc760d","#386bcc","#087d69"],cls=["post","r1","r2"];
+const langs=[...new Set(P.map(p=>p.lang))], archiveLangs=Object.keys(A);
+let scope="",query="",toastTimer;
+const sum=(xs,field)=>[0,1,2].map(i=>xs.reduce((a,p)=>a+p[field][i],0));
+const total=v=>v.reduce((a,b)=>a+b,0);
+const legend=()=>labels.map((l,i)=>'<span><i class="dot '+cls[i]+'"></i>'+l+'</span>').join("");
+const bar=(v,max=total(v))=>'<div class="track" role="img" aria-label="'+esc(labels.map((l,i)=>l+" "+v[i]).join(", "))+'">'+v.map((n,i)=>n?'<i class="'+cls[i]+'" style="width:'+(100*n/Math.max(1,max))+'%" title="'+labels[i]+': '+n+'"></i>':"").join("")+'</div>';
+const nums=v=>'<div class="numbers">'+labels.map((l,i)=>'<span>'+l+' <b>'+v[i]+'</b></span>').join("")+'</div>';
+const filtered=()=>P.filter(p=>!scope||p.lang===scope);
+const ids=ps=>new Set(ps.map(p=>p.id));
+function showToast(s){$("toast").textContent=s;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,2000)}
+function scopeName(){return scope||"All workspaces"}
+function kpis(){
+ let v=sum(P,"stages"),t=total(v);
+ $("kpis").innerHTML=[["Total files",t,P.length+" projects · "+langs.length+" current workspaces","#315779"],["Post-edit",v[0],"Awaiting post-edit",colors[0]],["Review 1",v[1],"Awaiting first review",colors[1]],["Review 2",v[2],"Awaiting final review",colors[2]]].map(([l,n,sub,c])=>'<article class="card kpi" style="--tone:'+c+'"><div class="kpi-label"><i class="dot" style="background:'+c+'"></i>'+l+'</div><div class="kpi-value">'+n+'</div><p class="muted">'+sub+'</p></article>').join("");
+}
+function languageCards(){
+ let cards=['<button class="lang-card" data-lang="" aria-pressed="'+(!scope)+'"><b>All workspaces</b><strong>'+total(sum(P,"stages"))+'</strong>'+bar(sum(P,"stages"))+'<small>Current files</small></button>'];
+ for(let l of langs){let v=sum(P.filter(p=>p.lang===l),"stages");cards.push('<button class="lang-card" data-lang="'+esc(l)+'" aria-pressed="'+(scope===l)+'"><b>'+esc(l)+'</b><strong>'+total(v)+'</strong>'+bar(v)+'<small>Post-edit '+v[0]+' · R1 '+v[1]+' · R2 '+v[2]+'</small></button>')}
+ for(let l of archiveLangs){cards.push('<button class="lang-card arch-card" data-lang="'+esc(l)+'" aria-pressed="'+(scope===l)+'"><b>'+esc(l)+'</b><strong>'+A[l].total+'</strong><small>Archived assignments · 17 Dec</small></button>')}
+ $("languages").innerHTML=cards.join("");
+}
+function graph(){
+ let ps=filtered(),a=sum(ps,"prev"),b=sum(ps,"stages");
+ $("trend-scope").textContent=scopeName();$("trend-legend").innerHTML=legend();
+ if(!ps.length){$("plot").innerHTML='<p class="notice">No current file-level data supplied for this workspace.</p>';$("trend-table").innerHTML="";$("mix").innerHTML='<p class="muted">No current stage data.</p>';return}
+ let max=Math.max(5,...a,...b),step=Math.pow(10,Math.floor(Math.log10(max)))/2,top=Math.ceil(max/step)*step;
+ let X=[100,490],Y=n=>205-170*n/top;
+ let s='<svg viewBox="0 0 590 245" role="img" aria-label="Stage counts, {{PREV_LABEL}} and {{NOW_LABEL}}"><title>Workflow trend for '+esc(scopeName())+'</title>';
+ for(let i=0;i<=5;i++){let n=top*i/5,y=Y(n);s+='<line x1="48" x2="540" y1="'+y+'" y2="'+y+'" stroke="#dce5ee" stroke-dasharray="4 4"/><text x="40" y="'+(y+4)+'" text-anchor="end" fill="#52647a" font-size="12">'+Number(n.toFixed(1))+'</text>'}
+ for(let i=0;i<3;i++){s+='<line x1="'+X[0]+'" y1="'+Y(a[i])+'" x2="'+X[1]+'" y2="'+Y(b[i])+'" stroke="'+colors[i]+'" stroke-width="3.5" stroke-linecap="round"/>';
+ for(let j=0;j<2;j++){let n=j?b[i]:a[i];s+='<circle cx="'+X[j]+'" cy="'+Y(n)+'" r="5.5" fill="'+colors[i]+'" stroke="white" stroke-width="2"><title>'+labels[i]+': '+n+'</title></circle>'}}
+ s+='<text x="100" y="233" text-anchor="middle" fill="#52647a" font-size="13">{{PREV_LABEL}}</text><text x="490" y="233" text-anchor="middle" fill="#52647a" font-size="13">{{NOW_LABEL}}</text></svg>';
+ $("plot").innerHTML=s;
+ $("trend-table").innerHTML='<table class="trend-table"><thead><tr><th>Stage</th><th>{{PREV_LABEL}}</th><th>{{NOW_LABEL}}</th><th>Change</th></tr></thead><tbody>'+labels.map((l,i)=>'<tr><td>'+l+'</td><td>'+a[i]+'</td><td>'+b[i]+'</td><td>'+(b[i]-a[i]>0?"+":"")+(b[i]-a[i])+'</td></tr>').join("")+'</tbody></table>';
+ let t=total(b),e1=100*b[0]/t,e2=e1+100*b[1]/t;
+ $("mix").innerHTML='<p class="muted">'+esc(scopeName())+'</p><div class="donut-wrap"><div class="donut" role="img" aria-label="'+esc(labels.map((l,i)=>l+" "+b[i]).join(", "))+'" style="background:conic-gradient('+colors[0]+' 0 '+e1+'%,'+colors[1]+' '+e1+'% '+e2+'%,'+colors[2]+' '+e2+'% 100%)"><div class="donut-core"><b>'+t+'</b><small>files</small></div></div></div>'+labels.map((l,i)=>'<div class="dist-row"><span><i class="dot '+cls[i]+'"></i>'+l+'</span><b>'+b[i]+' · '+Math.round(b[i]*100/t)+'%</b></div>').join("");
+}
+function projectBars(){
+ let ps=filtered().sort((a,b)=>total(b.stages)-total(a.stages)),max=Math.max(1,...ps.map(p=>total(p.stages)));
+ $("project-legend").innerHTML=legend();
+ $("project-bars").innerHTML=ps.length?ps.map(p=>'<div class="bar-row"><div class="row-head"><b>'+esc(p.name)+'</b><span class="muted">'+esc(p.lang)+' · '+total(p.stages)+' files</span></div>'+bar(p.stages,max)+nums(p.stages)+'</div>').join(""):'<p class="notice">No current project-level data supplied. See archived coverage below.</p>';
+}
+function membersFor(l){
+ let ps=P.filter(p=>p.lang===l),set=ids(ps),rs=R.filter(r=>set.has(r.p)),map=new Map();
+ function add(n,kind,r){
+  if(!n||n==="Unidentified contributor")return;
+  if(!map.has(n))map.set(n,{name:n,v:[0,0,0],post:0,review:0,active:0,projects:new Map()});
+  let m=map.get(n);if(!m.projects.has(r.p))m.projects.set(r.p,{v:[0,0,0],post:0,review:0});
+  let q=m.projects.get(r.p);
+  if(kind==="stage"){m.v[r.stage]++;q.v[r.stage]++}else{m[kind]++;q[kind]++}
+  if(kind==="stage"&&r.od)m.active++;
+ }
+ rs.forEach(r=>{add(r.post,"post",r);add(r.review,"review",r);add(r.stage===2?r.review:r.owner,"stage",r)});
+ return [...map.values()].filter(m=>m.post||m.review||m.active).sort((a,b)=>total(b.v)-total(a.v)||a.name.localeCompare(b.name));
+}
+function members(){
+ let ls=scope?langs.filter(l=>l===scope):langs;
+ let result=ls.map(l=>{
+  let ms=membersFor(l),max=Math.max(1,...ms.map(m=>total(m.v)));
+  ms=ms.filter(m=>m.name.toLowerCase().includes(query));
+  if(!ms.length)return "";
+  let cards=ms.map(m=>'<details class="member"><summary>'+esc(m.name)+'</summary>'+bar(m.v,max)+nums(m.v)+'<div class="member-meta">Submitted '+m.post+' · Review 1 approved '+m.review+'</div><div class="member-detail">'+[...m.projects].map(([id,q])=>'<div class="bar-row"><b>'+esc(P.find(p=>p.id===id)?.name||id)+'</b>'+nums(q.v)+'<span class="muted">Submitted '+q.post+' · R1 approved '+q.review+'</span></div>').join("")+'<button class="copy" data-member="'+esc(l)+'|'+esc(m.name)+'">Copy member</button></div></details>').join("");
+  let set=ids(P.filter(p=>p.lang===l)),un=[0,0,0];R.filter(r=>set.has(r.p)&&(!(r.stage===2?r.review:r.owner)||(r.stage===2?r.review:r.owner)==="Unidentified contributor")).forEach(r=>un[r.stage]++);
+  return '<details class="panel" open style="margin-top:10px"><summary>'+esc(l)+' · '+ms.length+' contributors</summary><div class="member-grid">'+cards+'</div>'+(total(un)?'<p class="muted" style="margin-top:10px">Unassigned or unidentified stage attribution</p>'+nums(un):"")+'</details>';
+ }).join("");
+ $("member-groups").innerHTML=result||'<p class="notice">No matching active contributors in this view.</p>';
+}
+function coverage(){
+ $("coverage").innerHTML='<p class="muted" style="margin-bottom:10px">Current snapshot covers '+P.length+' projects and '+R.length+' files. Named stage attribution can overlap with past contributions.</p>'+archiveLangs.map(l=>'<div class="dist-row"><span>'+esc(l)+'</span><b>'+A[l].total+' archived assignments</b></div>').join("")+'<p class="muted" style="margin:10px 0">The archived totals cover only the people supplied. Unidentified contributors and unassigned tasks are excluded from named member cards.</p>';
+}
+function render(){languageCards();$("scope").value=scope;graph();projectBars();members()}
+function select(l){scope=l;query="";$("search").value="";render()}
+const langOptions=["",...langs,...archiveLangs];
+$("scope").innerHTML=langOptions.map(l=>'<option value="'+esc(l)+'">'+esc(l||"All workspaces")+'</option>').join("");
+$("scope").onchange=e=>select(e.target.value);
+$("search").oninput=e=>{query=e.target.value.trim().toLowerCase();members()};
+function csv(ps=P){return ["Workspace,Project,Post-edit,Review 1,Review 2,{{PREV_LABEL}} Post-edit,{{PREV_LABEL}} Review 1,{{PREV_LABEL}} Review 2",...ps.map(p=>[p.lang,p.name,...p.stages,...p.prev].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(","))].join("\n")}
+function memberText(l,n){return membersFor(l).filter(m=>!n||m.name===n).map(m=>[l,m.name,...m.v,m.post,m.review].join("\t")).join("\n")}
+function copyData(k){
+ if(k==="trend"){let p=filtered();return ["Date\tPost-edit\tReview 1\tReview 2",[{{PREV_LABEL_JSON}},...sum(p,"prev")].join("\t"),[{{NOW_LABEL_JSON}},...sum(p,"stages")].join("\t")].join("\n")}
+ if(k==="mix")return [scopeName(),...labels.map((l,i)=>l+"\t"+sum(filtered(),"stages")[i])].join("\n");
+ if(k==="languages")return ["Workspace\tPost-edit\tReview 1\tReview 2",...langs.map(l=>[l,...sum(P.filter(p=>p.lang===l),"stages")].join("\t"))].join("\n");
+ if(k==="projects"||k==="all")return csv(filtered());
+ if(k==="members")return ["Language\tMember\tPost-edit\tReview 1\tReview 2 (last reviewer)\tSubmitted\tR1 approved",...(scope?[scope]:langs).flatMap(l=>memberText(l).split("\n").filter(Boolean))].join("\n");
+ if(k==="coverage")return $("coverage").innerText;
+ return "";
+}
+async function copy(t){try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(t);showToast("Copied to clipboard")}catch(e){let a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.append(a);a.select();let ok=document.execCommand("copy");a.remove();showToast(ok?"Copied to clipboard":"Copy unavailable")}}
+document.addEventListener("click",e=>{
+ let b=e.target.closest("[data-lang],[data-copy],[data-member]");if(!b)return;
+ if(b.hasAttribute("data-lang")){select(b.dataset.lang);return}
+ e.preventDefault();e.stopPropagation();
+ if(b.dataset.member){let [l,n]=b.dataset.member.split("|");copy(memberText(l,n));return}
+ copy(copyData(b.dataset.copy));
+});
+$("copy-all").onclick=()=>copy(csv());
+$("export").onclick=()=>{let a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv(filtered())],{type:"text/csv;charset=utf-8"}));a.download="coil-d-snapshot-{{TODAY}}.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+kpis();coverage();render();
+})();
+</script>
+
+<script type="application/json" id="rec-data">{"rows":[{"lang":"Bengali","domain":"Education","name":"BAN_BM1_EDU_11-20_0004","id":"599","total":90,"recorded":0,"pending":90},{"lang":"Bengali","domain":"Education","name":"BAN_BM1_EDU_11-20_0003","id":"598","total":90,"recorded":0,"pending":90},{"lang":"Bengali","domain":"Education","name":"BAN_BM1_EDU_11-20_0002","id":"495","total":90,"recorded":90,"pending":0},{"lang":"Bengali","domain":"Education","name":"BAN_BM1_EDU_11-20_0001","id":"490","total":90,"recorded":90,"pending":0},{"lang":"Bengali","domain":"Science & Technology","name":"BAN_BM1_SNT_11-20_0004","id":"439","total":30,"recorded":0,"pending":30},{"lang":"Bengali","domain":"Science & Technology","name":"BAN_BM1_SNT_11-20_0003","id":"438","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Science & Technology","name":"BAN_BM1_SNT_11-20_0002","id":"437","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Science & Technology","name":"BAN_BM1_SNT_11-20_0001","id":"436","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Healthcare","name":"BAN_BM1_HLT_11-20_0004","id":"413","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Healthcare","name":"BAN_BM1_HLT_11-20_0003","id":"412","total":30,"recorded":0,"pending":30},{"lang":"Bengali","domain":"Healthcare","name":"BAN_BM1_HLT_11-20_0002","id":"411","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Healthcare","name":"BAN_BM1_HLT_11-20_0001","id":"410","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Climate","name":"BAN_BM1_CLI_11-20_0004","id":"383","total":30,"recorded":0,"pending":30},{"lang":"Bengali","domain":"Climate","name":"BAN_BM1_CLI_11-20_0003","id":"382","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Climate","name":"BAN_BM1_CLI_11-20_0002","id":"381","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Climate","name":"BAN_BM1_CLI_11-20_0001","id":"378","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Tourism","name":"BAN_BM1_TOU_11-20_0004","id":"315","total":30,"recorded":0,"pending":30},{"lang":"Bengali","domain":"Tourism","name":"BAN_BM1_TOU_11-20_0003","id":"314","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Tourism","name":"BAN_BM1_TOU_11-20_0002","id":"313","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Tourism","name":"BAN_BM1_TOU_11-20_0001","id":"312","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Agriculture","name":"BAN_BM1_AGR_11-20_0004","id":"311","total":30,"recorded":0,"pending":30},{"lang":"Bengali","domain":"Agriculture","name":"BAN_BM1_AGR_11-20_0003","id":"310","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Agriculture","name":"BAN_BM1_AGR_11-20_0002","id":"309","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Agriculture","name":"BAN_BM1_AGR_11-20_0001","id":"308","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Judiciary","name":"BAN_BM1_JUD_11-20_0004","id":"271","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Judiciary","name":"BAN_BM1_JUD_11-20_0003","id":"270","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Judiciary","name":"BAN_BM1_JUD_11-20_0002","id":"269","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Judiciary","name":"BAN_BM1_JUD_11-20_0001","id":"268","total":30,"recorded":30,"pending":0},{"lang":"Bengali","domain":"Governance & Policy","name":"Governance","id":"101","total":30,"recorded":30,"pending":0},{"lang":"Maithili","domain":"Healthcare","name":"MAI_BM1_HTL_11-20_0004","id":"656","total":30,"recorded":0,"pending":30},{"lang":"Maithili","domain":"Healthcare","name":"MAI_BM1_HTL_11-20_0003","id":"655","total":30,"recorded":0,"pending":30},{"lang":"Maithili","domain":"Healthcare","name":"MAI_BM1_HTL_11-20_0002","id":"654","total":30,"recorded":30,"pending":0},{"lang":"Maithili","domain":"Healthcare","name":"MAI_BM1_HTL_11-20_0001","id":"653","total":30,"recorded":30,"pending":0},{"lang":"Maithili","domain":"Climate","name":"MAI_BM1_CLI_11-20_0001","id":"578","total":30,"recorded":30,"pending":0},{"lang":"Maithili","domain":"Education","name":"MAI_BM1_EDU_11-20_0002","id":"494","total":90,"recorded":90,"pending":0},{"lang":"Maithili","domain":"Education","name":"MAI_BM1_EDU_11-20_0001","id":"493","total":90,"recorded":90,"pending":0},{"lang":"Maithili","domain":"Tourism","name":"MAI_BM1_TOU_11-20_0004","id":"444","total":30,"recorded":0,"pending":30},{"lang":"Maithili","domain":"Tourism","name":"MAI_BM1_TOU_11-20_0003","id":"443","total":30,"recorded":0,"pending":30},{"lang":"Maithili","domain":"Tourism","name":"MAI_BM1_TOU_11-20_0002","id":"442","total":30,"recorded":30,"pending":0},{"lang":"Maithili","domain":"Tourism","name":"MAI_BM1_TOU_11-20_0001","id":"441","total":30,"recorded":30,"pending":0},{"lang":"Maithili","domain":"Agriculture","name":"MAI_BM1_AGR_11-20_0004","id":"435","total":30,"recorded":0,"pending":30},{"lang":"Maithili","domain":"Agriculture","name":"MAI_BM1_AGR_11-20_0003","id":"434","total":30,"recorded":0,"pending":30},{"lang":"Maithili","domain":"Agriculture","name":"MAI_BM1_AGR_11-20_0002","id":"408","total":30,"recorded":30,"pending":0},{"lang":"Maithili","domain":"Agriculture","name":"MAI_BM1_AGR_11-20_0001","id":"397","total":30,"recorded":30,"pending":0},{"lang":"Maithili","domain":"Governance & Policy","name":"Governance","id":"105","total":30,"recorded":30,"pending":0},{"lang":"Santhali (Bengali)","domain":"Climate","name":"SAT_BM1_CLI_11-20_0004","id":"597","total":30,"recorded":0,"pending":30},{"lang":"Santhali (Bengali)","domain":"Climate","name":"SAT_BM1_CLI_11-20_0003","id":"596","total":30,"recorded":0,"pending":30},{"lang":"Santhali (Bengali)","domain":"Climate","name":"SAT_BM1_CLI_11-20_0002","id":"595","total":30,"recorded":0,"pending":30},{"lang":"Santhali (Bengali)","domain":"Climate","name":"SAT_BM1_CLI_11-20_0001","id":"594","total":30,"recorded":30,"pending":0},{"lang":"Santhali (Bengali)","domain":"Agriculture","name":"SAT_BM1_AGR_11-20_0004","id":"564","total":30,"recorded":0,"pending":30},{"lang":"Santhali (Bengali)","domain":"Agriculture","name":"SAT_BM1_AGR_11-20_0003","id":"563","total":30,"recorded":0,"pending":30},{"lang":"Santhali (Bengali)","domain":"Agriculture","name":"SAT_BM1_AGR_11-20_0002","id":"562","total":30,"recorded":30,"pending":0},{"lang":"Santhali (Bengali)","domain":"Agriculture","name":"SAT_BM1_AGR_11-20_0001","id":"561","total":30,"recorded":30,"pending":0},{"lang":"Santhali (Bengali)","domain":"Tourism","name":"SAT_BM1_TOU_11-20_0004","id":"560","total":30,"recorded":0,"pending":30},{"lang":"Santhali (Bengali)","domain":"Tourism","name":"SAT_BM1_TOU_11-20_0003","id":"559","total":30,"recorded":0,"pending":30},{"lang":"Santhali (Bengali)","domain":"Tourism","name":"SAT_BM1_TOU_11-20_0002","id":"558","total":30,"recorded":30,"pending":0},{"lang":"Santhali (Bengali)","domain":"Tourism","name":"SAT_BM1_TOU_11-20_0001","id":"557","total":30,"recorded":30,"pending":0},{"lang":"Santhali (Bengali)","domain":"Education","name":"SAT_BM1_EDU_11-20_0004","id":"556","total":90,"recorded":0,"pending":90},{"lang":"Santhali (Bengali)","domain":"Education","name":"SAT_BM1_EDU_11-20_0003","id":"554","total":90,"recorded":0,"pending":90},{"lang":"Santhali (Bengali)","domain":"Education","name":"SAT_BM1_EDU_11-20_0002","id":"553","total":90,"recorded":71,"pending":19},{"lang":"Santhali (Bengali)","domain":"Education","name":"SAT_BM1_EDU_11-20_0001","id":"552","total":90,"recorded":90,"pending":0},{"lang":"Santhali (Bengali)","domain":"Governance & Policy","name":"Governance","id":"113","total":30,"recorded":30,"pending":0}],"slots":[{"domain":"Education","title":"V2F history / Social Studies History","split":"IDX 0","note":"First file of each course; verify the exact validated filename."},{"domain":"Education","title":"NCERT Geography part 1","split":"IDX 0","note":"First file of each course; verify the exact validated filename."},{"domain":"Education","title":"EDU NCERT CHEM part 1 · Correction Chem P1 merged splits","split":"IDX 0","note":"First file of each course; verify the exact validated filename."},{"domain":"Education","title":"EDU NCERT PHY part 1 · Correction Phy P1 parts","split":"IDX 0","note":"First file of each course; verify the exact validated filename."},{"domain":"Education","title":"EDU NCERT BIO part 1 · Correction BIO P1 merged parts","split":"IDX 0","note":"First file of each course; verify the exact validated filename."},{"domain":"Education","title":"EDU NCERT Art and Culture part 1 · validated splits","split":"IDX 0","note":"First file of each course; verify the exact validated filename."},{"domain":"Education","title":"EDU NCERT Sociology part 1","split":"IDX 0","note":"First file of each course; verify the exact validated filename."},{"domain":"Education","title":"EDU NCERT PolScience part 1","split":"IDX 0","note":"First file of each course; verify the exact validated filename."},{"domain":"Governance & Policy","title":"Ministry of Parliamentary Affairs 2024–25","split":"IDX 0","note":"Reference labels this domain IIT Delhi; confirm IIT Patna ownership."},{"domain":"Governance & Policy","title":"Annual Report 2022–23 NCERT","split":"IDX 0","note":"Reference labels this domain IIT Delhi; confirm IIT Patna ownership."},{"domain":"Governance & Policy","title":"Budget Speech 2025–26","split":"IDX 0","note":"Reference labels this domain IIT Delhi; confirm IIT Patna ownership."},{"domain":"Governance & Policy","title":"Information Bulletin Centre–State Relations 2018","split":"IDX 0","note":"Reference labels this domain IIT Delhi; confirm IIT Patna ownership."},{"domain":"Governance & Policy","title":"Simultaneous Elections 2018 Hindi","split":"IDX 0","note":"Reference labels this domain IIT Delhi; confirm IIT Patna ownership."},{"domain":"Governance & Policy","title":"Sanitation for All 2015 Hindi Report","split":"IDX 0","note":"Reference labels this domain IIT Delhi; confirm IIT Patna ownership."},{"domain":"Governance & Policy","title":"Information Bulletin Digital Payment Hindi","split":"IDX 0","note":"Reference labels this domain IIT Delhi; confirm IIT Patna ownership."},{"domain":"Governance & Policy","title":"Railway Budget 2011–12","split":"IDX 0","note":"Reference labels this domain IIT Delhi; confirm IIT Patna ownership."},{"domain":"Governance & Policy","title":"Health & Family Welfare Report 2023","split":"IDX 0","note":"Reference labels this domain IIT Delhi; confirm IIT Patna ownership."},{"domain":"Governance & Policy","title":"GOV MoE Annual Report 2024–25 part 2","split":"IDX 0","note":"Reference labels this domain IIT Delhi; confirm IIT Patna ownership."},{"domain":"Tourism","title":"Tourism tour part 1","split":"IDX 0","note":""},{"domain":"Tourism","title":"Tourism tour part 1","split":"IDX 1","note":""},{"domain":"Tourism","title":"Tourism tour part 1","split":"IDX 2","note":""},{"domain":"Tourism","title":"TOURISM Tourism v2 updated splits","split":"IDX 0","note":""},{"domain":"Tourism","title":"TOURISM Tourism v2 updated splits","split":"IDX 1","note":""},{"domain":"Agriculture","title":"Agriculture P1 raw 5k","split":"IDX 0","note":""},{"domain":"Agriculture","title":"Agriculture P1 raw 5k","split":"IDX 1","note":""},{"domain":"Agriculture","title":"Agriculture P1 raw 5k","split":"IDX 2","note":""},{"domain":"Agriculture","title":"Agriculture CPart II · Agri 2 validated","split":"IDX 0","note":""},{"domain":"Agriculture","title":"Agriculture CPart II · Agri 2 validated","split":"IDX 1","note":""},{"domain":"Healthcare","title":"Physical Health part 1 · PH split","split":"IDX 0","note":""},{"domain":"Healthcare","title":"Physical Health part 1 · PH split","split":"IDX 1","note":""},{"domain":"Healthcare","title":"Health awareness part 1 · AWR split","split":"IDX 0","note":""},{"domain":"Healthcare","title":"HLT validated 9128 split","split":"IDX 0","note":""},{"domain":"Climate","title":"Climate Part 1 · cleaned dataset new bucket rules · parts dc","split":"IDX 0","note":"Verify the exact split identifier in PostEditMe."},{"domain":"Climate","title":"Climate Part 1 · cleaned dataset new bucket rules · parts dc","split":"IDX 1","note":"Verify the exact split identifier in PostEditMe."},{"domain":"Climate","title":"Climate Part 1 · cleaned dataset new bucket rules · parts ac","split":"IDX 2","note":"Verify the exact split identifier in PostEditMe."},{"domain":"Climate","title":"Climate Part 1 · cleaned dataset new bucket rules · parts ad","split":"IDX 3","note":"Verify the exact split identifier in PostEditMe."},{"domain":"Science & Technology","title":"SnT AGR1399 · Science Tech Agriculture validated","split":"IDX 0","note":""},{"domain":"Science & Technology","title":"SnT BIO1400 · Science Tech Biology validated","split":"IDX 0","note":""},{"domain":"Science & Technology","title":"Physics part 1 · Physics split part","split":"IDX 0","note":""},{"domain":"Science & Technology","title":"SnT Medical 1400 · Science Tech Medical validated","split":"IDX 0","note":""},{"domain":"Judiciary","title":"V2F JudiciaryData 15-01-2025 · COIL-D JudiciaryData VF2 split","split":"IDX 17","note":"Confirm voice slot. Two female slots pending per brief; earlier male voice is unverified."},{"domain":"Judiciary","title":"V2F JudiciaryData 15-01-2025 · COIL-D JudiciaryData VF2 split","split":"IDX 14","note":"Confirm voice slot. Two female slots pending per brief; earlier male voice is unverified."},{"domain":"Judiciary","title":"V2F JudiciaryData 15-01-2025 · COIL-D JudiciaryData VF2 split","split":"IDX 10","note":"Confirm voice slot. Two female slots pending per brief; earlier male voice is unverified."},{"domain":"Judiciary","title":"V2F JudiciaryData 15-01-2025 · COIL-D JudiciaryData VF2 split","split":"IDX 20","note":"Confirm voice slot. Two female slots pending per brief; earlier male voice is unverified."}],"languages":["Bengali","Hindi","Maithili","Santhali (Bengali)","Odia"],"domains":["Education","Governance & Policy","Tourism","Agriculture","Healthcare","Climate","Science & Technology","Judiciary"],"stats":{"Bengali":{"available":1990,"recorded":894,"rows":true},"Hindi":{"available":15,"recorded":0,"rows":false},"Maithili":{"available":1155,"recorded":450,"rows":true},"Santhali (Bengali)":{"available":1380,"recorded":373,"rows":true},"Odia":{"available":10,"recorded":0,"rows":false}}}</script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id),D=JSON.parse($("rec-data").textContent),R=D.rows,S=D.slots,L=D.languages,domains=D.domains;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let lang="",page=0;const pageSize=25;
+const total=(rs,k)=>rs.reduce((a,r)=>a+r[k],0);
+const scopeRows=()=>R.filter(r=>!lang||r.lang===lang);
+const fmt=n=>Number(n).toLocaleString("en-IN");
+const opt=xs=>xs.map(x=>'<option value="'+esc(x)+'">'+esc(x||"All domains")+'</option>').join("");
+$("rec-domain").innerHTML=opt(["",...domains]);$("rec-source-domain").innerHTML=opt(["",...domains]);
+function track(done,pending,max){return '<div class="rec-track" role="img" aria-label="'+done+' recorded, '+pending+' pending"><i class="rec-done" style="width:'+(100*done/Math.max(1,max))+'%"></i><i class="rec-pending" style="width:'+(100*pending/Math.max(1,max))+'%"></i></div>'}
+function summary(){
+ const t=total(R,"total"),done=total(R,"recorded"),pending=total(R,"pending"),open=R.filter(r=>r.pending>0).length;
+ $("rec-kpis").innerHTML=[["Listed prompts",t,"62 uploaded batches","#315779"],["Recorded",done,"From visible batch rows","#087d69"],["Pending",pending,open+" incomplete batches","#bc760d"],["Source checks",S.length*L.length,S.length+" reference slots × 5 languages","#386bcc"]].map(([n,v,note,c])=>'<article class="card rec-kpi" style="--rec-tone:'+c+'"><span class="muted">'+n+'</span><b>'+fmt(v)+'</b><span class="muted">'+note+'</span></article>').join("");
+ $("rec-langs").innerHTML=['<button class="rec-lang" data-rec-lang="" aria-pressed="'+(!lang)+'"><b>All languages</b><strong>'+fmt(t)+'</strong>'+track(done,pending,t)+'<small>'+fmt(done)+' recorded · '+fmt(pending)+' pending</small></button>',...L.map(l=>{
+  let rs=R.filter(r=>r.lang===l),d=total(rs,"recorded"),p=total(rs,"pending"),n=total(rs,"total"),stat=D.stats[l];
+  return '<button class="rec-lang" data-rec-lang="'+esc(l)+'" aria-pressed="'+(lang===l)+'"><b>'+esc(l)+'</b>'+(rs.length?'<strong>'+fmt(n)+'</strong>'+track(d,p,n)+'<small>'+fmt(d)+' recorded · '+fmt(p)+' pending</small>':'<strong>0</strong><small>Recordings in language summary</small><small>'+stat.available+' available transcripts · batch list not supplied</small>')+'</button>'
+ })].join("");
+}
+function domainView(){
+ let rs=scopeRows();$("rec-scope-label").textContent=lang||"All listed languages";
+ if(!rs.length){$("rec-domains").innerHTML='<p class="rec-alert">No batch-level list supplied for this language. The summary shows zero recordings.</p>';return}
+ let ds=domains.map(d=>({d,rows:rs.filter(r=>r.domain===d)})),max=Math.max(1,...ds.map(x=>total(x.rows,"total")));
+ $("rec-domains").innerHTML=ds.map(({d,rows})=>rows.length?'<div class="rec-domain"><div class="rec-line"><b>'+esc(d)+'</b><small>'+fmt(total(rows,"recorded"))+' recorded · '+fmt(total(rows,"pending"))+' pending</small></div>'+track(total(rows,"recorded"),total(rows,"pending"),max)+'</div>':'<div class="rec-domain"><div class="rec-line"><b>'+esc(d)+'</b><small>No batch shown</small></div></div>').join("");
+}
+function checks(){
+ $("rec-checks").innerHTML='<p class="rec-alert">Batch rows and language totals disagree. Use the row-level counts for this queue until reconciled.</p>'+["Bengali","Maithili","Santhali (Bengali)"].map(l=>{let n=total(R.filter(r=>r.lang===l),"recorded");return '<div class="rec-domain"><b>'+esc(l)+'</b><span class="muted">Batch rows '+n+' · summary '+D.stats[l].recorded+'</span></div>'}).join("")+'<p class="rec-note">Hindi and Odia show 0 recordings in the language summary. Exact missing uploads cannot be established without their batch lists.</p><p class="rec-note">Judiciary needs two male and two female slots. The brief flags two female slots pending. Confirm the existing voice and source-to-slot mapping.</p>';
+}
+function pendingRows(){
+ let d=$("rec-domain").value,q=$("rec-search").value.trim().toLowerCase();
+ return scopeRows().filter(r=>r.pending>0&&(!d||r.domain===d)&&(!q||(r.name+" "+r.id+" "+r.lang).toLowerCase().includes(q))).sort((a,b)=>a.lang.localeCompare(b.lang)||domains.indexOf(a.domain)-domains.indexOf(b.domain)||a.name.localeCompare(b.name));
+}
+function pendingView(){
+ let rs=pendingRows();$("rec-pending").innerHTML=rs.length?rs.map(r=>'<tr><td>'+esc(r.lang)+'</td><td>'+esc(r.domain)+'</td><td><code>'+esc(r.name)+'</code><br><span class="muted">Folder #'+esc(r.id)+'</span></td><td>'+r.recorded+' / '+r.total+'</td><td><span class="rec-tag warn">'+r.pending+' pending</span></td></tr>').join(""):'<tr><td colspan="5">No matching pending batches in the supplied rows.</td></tr>';
+}
+function sourceRows(){
+ let d=$("rec-source-domain").value,q=$("rec-source-search").value.trim().toLowerCase();
+ return (lang?[lang]:L).flatMap(l=>S.map(s=>({...s,lang:l}))).filter(s=>(!d||s.domain===d)&&(!q||(s.title+" "+s.split+" "+s.lang+" "+s.domain).toLowerCase().includes(q)));
+}
+function evidence(s){
+ if(!D.stats[s.lang].rows)return "Batch list not supplied · check upload";
+ return R.some(r=>r.lang===s.lang&&r.domain===s.domain)?"Domain batch exists · match script":"No domain batch shown · check upload";
+}
+function sourceView(){
+ let rs=sourceRows(),pages=Math.max(1,Math.ceil(rs.length/pageSize));page=Math.min(page,pages-1);
+ $("rec-sources").innerHTML=rs.slice(page*pageSize,(page+1)*pageSize).map(s=>'<tr><td>'+esc(s.lang)+'</td><td>'+esc(s.domain)+'</td><td>'+esc(s.title)+(s.note?'<div class="muted">'+esc(s.note)+'</div>':"")+'</td><td>'+esc(s.split)+'</td><td><span class="rec-tag warn">'+esc(evidence(s))+'</span></td></tr>').join("")||'<tr><td colspan="5">No matching reference slots.</td></tr>';
+ $("rec-page").textContent="Page "+(page+1)+" of "+pages+" · "+rs.length+" checks";
+ $("rec-prev").disabled=page===0;$("rec-next").disabled=page>=pages-1;
+}
+function render(){summary();domainView();pendingView();sourceView()}
+$("rec-domain").onchange=pendingView;$("rec-search").oninput=pendingView;
+$("rec-source-domain").onchange=()=>{page=0;sourceView()};$("rec-source-search").oninput=()=>{page=0;sourceView()};
+$("rec-prev").onclick=()=>{page=Math.max(0,page-1);sourceView()};$("rec-next").onclick=()=>{page++;sourceView()};
+function csv(head,rows){return [head,...rows].map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n")}
+const pendingCSV=()=>csv(["Language","Domain","Batch","Folder ID","Total prompts","Recorded","Pending"],pendingRows().map(r=>[r.lang,r.domain,r.name,r.id,r.total,r.recorded,r.pending]));
+const sourceCSV=()=>csv(["Language","Domain","Reference source","Split","Evidence","Scope note"],sourceRows().map(s=>[s.lang,s.domain,s.title,s.split,evidence(s),s.note]));
+function download(name,t){let a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+t],{type:"text/csv;charset=utf-8"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$("rec-pending-csv").onclick=()=>download("coil-d-pending-recordings.csv",pendingCSV());$("rec-source-csv").onclick=()=>download("coil-d-source-checklist.csv",sourceCSV());
+function copyText(k){
+ if(k==="pending")return pendingCSV();if(k==="sources")return sourceCSV();if(k==="checks")return $("rec-checks").innerText;
+ if(k==="domains")return ["Domain\tRecorded\tPending",...domains.map(d=>{let rs=scopeRows().filter(r=>r.domain===d);return [d,rs.length?total(rs,"recorded"):"",rs.length?total(rs,"pending"):""].join("\t")})].join("\n");
+ return ["Language\tListed prompts\tRecorded\tPending",...L.map(l=>{let rs=R.filter(r=>r.lang===l);return [l,rs.length?total(rs,"total"):D.stats[l].available,rs.length?total(rs,"recorded"):0,rs.length?total(rs,"pending"):"Unknown"].join("\t")})].join("\n")
+}
+let toastTimer;
+async function copy(t){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){let a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.append(a);a.select();ok=document.execCommand("copy");a.remove()}let el=$("toast");el.textContent=ok?"Copied to clipboard":"Copy unavailable";el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,1800)}
+// The archive is embedded so links, search and exports also work from a local file.
+const meetings=JSON.parse($("bw-data").textContent);
+const bwYear=$("bw-year"),bwSearch=$("bw-search"),bwList=$("bw-list"),bwSelect=$("bw-select");
+const formatter=month=>new Intl.DateTimeFormat("en-GB",{day:"numeric",month,year:"numeric",timeZone:"UTC"});
+const briefDate=formatter("short"),fullDate=formatter("long");
+function meetingDate(m,fmt=briefDate){
+ const start=new Date(m.date);
+ return m.endDate?fmt.formatRange(start,new Date(m.endDate)):fmt.format(start);
+}
+const archiveMeta="Consortium meeting minutes · "+meetings.length+" entries · "+meetingDate(meetings.at(-1))+" – "+meetingDate(meetings[0]);
+for(const year of new Set(meetings.map(m=>m.date.slice(0,4))))bwYear.add(new Option(year,year));
+const meetingText=m=>[
+ meetingDate(m,fullDate),m.title,...(m.targets||[]).map(row=>row.join(" · ")),...m.points,m.note,
+ ...(m.progress||[]).map(row=>row.join(" · ")),...m.actions.map(row=>row.filter(Boolean).join(" · ")),m.source
+].filter(Boolean).join("\n");
+const searchText=new Map(meetings.map(m=>[m,(m.date+" "+meetingDate(m)+" "+meetingText(m)).toLowerCase()]));
+let selected,results=[];
+
+function renderArchive(){
+ const words=bwSearch.value.trim().toLowerCase().split(/\s+/);
+ results=meetings.filter(m=>m.date.startsWith(bwYear.value)&&words.every(word=>searchText.get(m).includes(word)));
+ $("bw-count").textContent=results.length+" of "+meetings.length;
+ bwList.innerHTML=results.map(m=>`<a href="#biweekly/${m.date}" data-date="${m.date}"><time datetime="${m.date}">${esc(meetingDate(m))}</time>${esc(m.title)}</a>`).join("");
+ bwSelect.replaceChildren(...results.map(m=>new Option(meetingDate(m)+" · "+m.title,m.date)));
+ bwSelect.hidden=!results.length;
+ bwList.scrollTop=0;
+}
+function meetingRows(id,rows){
+ const body=$(id),headers=body.closest("table").tHead.rows[0].cells;
+ body.innerHTML=rows.map(([name,...cells])=>`<tr><th scope="row">${esc(name)}</th>`+
+  cells.map((cell,i)=>`<td data-heading="${esc(headers[i+1].textContent)}">${esc(cell||(id==="bw-actions"?"":"—"))}</td>`).join("")+"</tr>").join("");
+}
+function showMeeting(m){
+ selected=m;
+ $("bw-detail").hidden=!m;
+ $("bw-empty").hidden=!!m;
+ if(!m)return;
+ bwSelect.value=m.date;
+ bwList.querySelector("[aria-current]")?.removeAttribute("aria-current");
+ const link=bwList.querySelector('[data-date="'+m.date+'"]');
+ link.setAttribute("aria-current","true");
+ const item=link.getBoundingClientRect(),list=bwList.getBoundingClientRect();
+ if(item.top<list.top||item.bottom>list.bottom)bwList.scrollTop+=item.top-list.top-5;
+ $("bw-date").textContent=meetingDate(m,fullDate);
+ $("bw-latest").hidden=m!==meetings[0];
+ $("bw-title").textContent=m.title;
+ $("bw-targets").hidden=!m.targets?.length;
+ $("bw-targets").innerHTML=(m.targets||[]).map(([v,label])=>`<div><b>${esc(v)}</b><span class="muted">${esc(label)}</span></div>`).join("");
+ $("bw-points").innerHTML=m.points.map(p=>"<li>"+esc(p)+"</li>").join("");
+ $("bw-note").hidden=!m.note;
+ $("bw-note").textContent=m.note||"";
+ $("bw-progress").hidden=!m.progress?.length;
+ meetingRows("bw-institutes",m.progress||[]);
+ $("bw-follow").hidden=!m.actions.length;
+ $("bw-follow").classList.toggle("no-timing",!m.actions.some(row=>row[2]));
+ $("bw-action-count").textContent=m.actions.length;
+ meetingRows("bw-actions",m.actions);
+ $("bw-source").textContent="Source · "+m.source;
+ const summary=document.querySelector(".bw-summary");
+ if(summary.getBoundingClientRect().top<0)summary.scrollIntoView({block:"start"});
+}
+function openMeeting(date){
+ const m=meetings.find(item=>item.date===date)||meetings[0];
+ if(!date||!results.includes(m)){
+  bwYear.value=bwSearch.value="";
+  renderArchive();
+ }
+ showMeeting(m);
+}
+function filterMeetings(){
+ renderArchive();
+ showMeeting(results[0]);
+ history.replaceState(null,"",selected?"#biweekly/"+selected.date:"#biweekly");
+}
+bwYear.onchange=bwSearch.oninput=filterMeetings;
+$("bw-reset").onclick=()=>{bwYear.value=bwSearch.value="";filterMeetings();bwSearch.focus()};
+bwSelect.onchange=()=>{location.hash="biweekly/"+bwSelect.value};
+bwList.addEventListener("click",event=>{
+ const summary=document.querySelector(".bw-summary");
+ if(event.target.closest("[aria-current]")&&summary.getBoundingClientRect().top<0)summary.scrollIntoView();
+});
+$("bw-copy").onclick=()=>copy(meetingText(selected));
+$("bw-print").onclick=()=>window.print();
+$("bw-csv").onclick=()=>download("coil-d-actions-"+selected.date+".csv",
+ csv(["Date","Responsible team","Follow-up","Timing"],selected.actions.map(row=>[selected.date,...row])));
+
+function view(hash){
+ const [name,date]=hash.split("/");
+ const v=["consortium","tasks","recordings","biweekly"].includes(name)?name:"consortium";
+ const rec=v==="recordings",cons=v==="consortium",bw=v==="biweekly",section=rec||v==="tasks"?"patna":v;
+ document.body.dataset.view=v;
+ $("recording-view").hidden=!rec;$("translation-view").hidden=v!=="tasks";$("consortium-view").hidden=!cons;
+ $("biweekly-view").hidden=!bw;$("patna-nav").hidden=section!=="patna";
+ $("hero-title").textContent=bw?"Biweekly updates":cons?"Consortium progress dashboard":rec?"IIT Patna · Speech recordings":"IIT Patna · Task progress";
+ $("hero-meta").textContent=bw?archiveMeta:cons?(window.CONSORTIUM_META||"Consortium progress sheet · checked hourly"):rec?"IIT Patna · Dhravani supplied snapshot":"Data as of {{AS_OF}} · PostEditMe · checked hourly";
+ if(bw)openMeeting(date);
+ document.querySelectorAll("[data-site-view]:not([data-section])").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.siteView===v)));
+ document.querySelectorAll("[data-section]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.section===section)));
+}
+const hashView=()=>location.hash.slice(1)||"consortium";
+document.addEventListener("click",e=>{
+ let b=e.target.closest("[data-site-view],[data-rec-lang],[data-rec-copy]");if(!b)return;
+ if(b.hasAttribute("data-site-view")){let v=b.dataset.siteView;if(hashView()===v)view(v);else location.hash=v;return}
+ if(b.hasAttribute("data-rec-lang")){lang=b.dataset.recLang;page=0;render();return}
+ if(b.hasAttribute("data-rec-copy"))copy(copyText(b.dataset.recCopy));
+});
+window.addEventListener("hashchange",()=>view(hashView()));
+render();checks();view(hashView());
+})();
+</script>
+
+</body></html>
+

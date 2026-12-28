@@ -1,0 +1,630 @@
+[
+  {
+    "date": "2026-12-16",
+    "title": "Benchmark 2.0 and annotation rules",
+    "source": "COIL-D Biweekly Consortium Review · 16 Dec 2026 · pp. 1–4",
+    "targets": [
+      ["3,000", "New benchmark sentences"],
+      ["≥ 10%", "Share of parallel corpus from original target-language text"],
+      ["≥ 1", "Pilot or demo partner per institute"]
+    ],
+    "points": [
+      "Use fresh Hindi and Tamil sources for Benchmark 2.0. Include difficult translations and culturally specific terms from Hindi-speaking regions and southern India.",
+      "Tag every word in a multiword named entity as a proper noun (NNP), including words such as “of” in “Indian Institute of Technology Patna”.",
+      "For training, collect original sentences in each assigned language and translate them into Hindi or Tamil. Keep them separate from the benchmark and exclude reversed copies of existing pairs.",
+      "Prioritise speech recording, benchmarking and annotation corrections. Pause sentiment annotation until teams agree on how to select examples.",
+      "Each institute should demonstrate its models to at least one partner and document actual use and feedback. The 17 December session covers benchmark guidelines. The next full review date remains open."
+    ],
+    "note": "Teams need to confirm the training quota. At 10% of a 60,000-sentence target, the minimum is 6,000 sentences. The discussion also mentioned 10,000.",
+    "progress": [
+      ["IIT Patna", "Recorded Bengali, Maithili and Santali. Maithili and Santali still need female speakers. Odia awaits speakers.", "Completed first-round part-of-speech tagging for Maithili and Bengali."],
+      ["IIT Delhi", "Bought dedicated equipment. Re-recording Telugu and Marathi still needs confirmation.", "Reviewed 3,500 Telugu, about 200 Marathi and 700 Gujarati sentences. Kashmiri needs a reviewer."],
+      ["IIT Guwahati", "Bought recording equipment. Hours and sample quality checks await confirmation.", ""],
+      ["IIIT Delhi", "Started Sindhi. Speakers reported difficulty with some English and Hindi words.", "Third-round review covered 900 Konkani, 600 Hindi and 1,800 Urdu sentences."],
+      ["IGDTUW", "Sent samples to IIT Patna for technical checks.", "Validated 1,950 Dogri and 1,300 Punjabi sentences."],
+      ["MIT Manipal", "", "Began Kannada and Malayalam review and identified a linguist for Telugu."]
+    ],
+    "actions": [
+      ["Institute contacts & coordinators", "Forward the Benchmark 2.0 working session link to language teams.", "Before 17 Dec"],
+      ["MIT Manipal & all teams", "Review the draft selection method, sources, keywords and cultural examples.", "17 Dec · 3:30 pm IST"],
+      ["IIIT Delhi", "Discuss the technical representative with the principal investigator and report the outcome.", "By 17 Dec"],
+      ["Language teams", "Add examples from Hindi-speaking regions and flag difficult cases in the cultural guidelines.", "By 23 Dec"],
+      ["Technical leads", "Consolidate the benchmark guidelines ahead of the January meeting of principal investigators.", "Week of 21 Dec (planned)"],
+      ["IIT Patna", "Check the monolingual metadata rulebook and circulate it for comments.", "22–23 Dec (tentative)"],
+      ["All institutes & project leads", "Collect original target-language sentences, keep separate training records and confirm the quota.", "Start immediately"],
+      ["IIT Delhi, IIIT Delhi & language teams", "Correct affected NNP tags and check consistency across batches.", "Priority"],
+      ["All institutes", "Report ASR and TTS hours separately, recruit missing speakers and check audio quality.", "Ongoing"],
+      ["Language & technical teams", "Review the revised disfluency tags and send comments to IIT Patna before adoption in PostEditMe.", "Priority"],
+      ["IIT Patna & IGDTUW", "Send the deployment request to the India Meteorological Department (IMD) and follow up on partner demonstrations.", "Follow-up pending"],
+      ["Institute leads & programme manager", "Identify at least one stakeholder per institute for a pilot or demonstration.", "Priority"],
+      ["Programme team & institute leads", "Summarise partner contacts, demos, users and outcomes since July. Highlight changes over the last three months.", "Next review"],
+      ["IGDTUW & data team", "File the agriculture magazine permission and coordinate collection, cleaning and upload within its terms.", "No date set"],
+      ["IGDTUW & chair", "Share the MyGov sample and clarify how to select negative examples for sentiment analysis.", "Annotation deferred"]
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "title": "Recording deadlines and new data sources",
+    "source": "Biweekly minutes · 2 Dec 2026 · pp. 6–15",
+    "targets": [
+      ["30 hours", "ASR per language"],
+      ["15 hours", "TTS per language"],
+      ["15 Dec", "Recording target date"]
+    ],
+    "points": [
+      "IIT Patna reported 264 Bengali, 60 Maithili and 60 Santali sentences recorded. Odia still needed a speaker. IIT Delhi planned to repeat mobile phone recordings with dedicated equipment.",
+      "The consortium requested separate metadata formats for text, audio and speech. MIT Manipal’s cultural analysis method will also cover Hindi examples.",
+      "The proposed partner API covers Hindi or Tamil inputs and an English route through Hindi. Teams should collect feedback on actual deployments."
+    ],
+    "actions": [
+      ["All institutes", "Use dedicated recording devices, engage students and interns and update the shared recording sheet.", "By 15 Dec"],
+      ["IIT Patna", "Circulate the metadata rulebook and formats for comment.", ""],
+      ["MIT Manipal & language teams", "Add Hindi examples to the cultural guidelines and record cultural terms in a shared sheet.", ""],
+      ["All institutes", "Select 3,000 fresh Hindi and Tamil benchmark sentences in the agreed domain proportions.", ""],
+      ["IIT Patna & language teams", "Prepare selection guidelines for about 2,000 Hindi sentiment examples, mainly from MyGov.", ""],
+      ["All institutes & IIT Patna", "Seek three to four active users per team and present feedback from the IMD pilot.", ""],
+      ["Language teams", "Discuss disfluency examples and decide whether existing data needs fresh annotation.", "Language meeting"],
+      ["Language teams", "Complete outstanding Marathi, Kashmiri and Sindhi validation.", ""],
+      ["IIT Patna & technical teams", "Finish Maithili, Santali and Odia tagging and report PostEditMe export issues.", "This week"],
+      ["All institutes", "Collect expenditure details and follow up on fund release.", ""]
+    ]
+  },
+  {
+    "date": "2026-11-18",
+    "title": "Speech quality and cultural coverage",
+    "source": "Biweekly minutes · 18 Nov 2026 · pp. 5–13",
+    "points": [
+      "The consortium set minimum recording targets of 30 hours for speech recognition (ASR) and 15 hours for text-to-speech (TTS) per language. Speakers should represent different ages and genders.",
+      "Teams agreed to include spontaneous speech and repeat unnatural recordings. MIT Manipal presented examples of regional and historical differences in meaning."
+    ],
+    "actions": [
+      ["All institutes", "Report duration, use common filenames and repeat noisy or headset recordings.", ""],
+      ["MIT Manipal & IIT Patna", "Finish outstanding Telugu, Odia, Maithili and Santali annotation.", ""],
+      ["All institutes", "Find unused domain sources for the 3,000-sentence benchmark.", ""],
+      ["All institutes", "Record partner outreach and approach potential users in education, railways and healthcare.", ""],
+      ["IIT Patna & IGDTUW", "Share five new disfluency tags and report the 500-segment issue.", ""],
+      ["Data teams", "Check all translations, reconcile Hugging Face totals and resolve the Assamese governance data issue.", ""],
+      ["MIT Manipal", "Document how to select culturally rich sentences for use across languages.", ""],
+      ["IIT Guwahati & all teams", "Circulate workshop date options and present speaker recruitment plans.", "Next review"]
+    ]
+  },
+  {
+    "date": "2026-11-04",
+    "title": "Recording checks and annotation review",
+    "source": "Biweekly minutes · 4 Nov 2026 · pp. 6–12",
+    "points": [
+      "Teams agreed to listen before saving each recording, repeat unclear or noisy samples and retain the 16 kHz setting in DharaVaani.",
+      "Most institutes reported completing part-of-speech tagging. Named entity recognition and domain reviews continued."
+    ],
+    "actions": [
+      ["All institutes", "Log sentences and audio files in the common recording sheet.", ""],
+      ["Language teams", "Resolve ambiguous tags and finalise disfluency requirements for PostEditMe.", ""],
+      ["Institute leads", "Update partner records and submit language-level progress for the technical review.", ""]
+    ]
+  },
+  {
+    "date": "2026-10-21",
+    "title": "IMD integration and speech recording",
+    "source": "Biweekly minutes · 21 Oct 2026 · pp. 4–11",
+    "points": [
+      "The consortium asked teams to move the India Meteorological Department (IMD) work towards deployment and gather user feedback.",
+      "Teams reviewed equipment gaps, the disfluency tag specification and cases where context changes an annotation."
+    ],
+    "actions": [
+      ["All institutes", "Resolve equipment issues and start ASR recording.", ""],
+      ["Language teams", "Recheck ambiguous PoS and NER tags and finalise the PostEditMe requirements.", ""],
+      ["Institute leads", "Submit expenditure plans through March 2027.", "By 28 Oct"]
+    ]
+  },
+  {
+    "date": "2026-10-07",
+    "title": "Speech training and transcription tools",
+    "source": "Biweekly minutes · 7 Oct 2026 · pp. 12–13",
+    "points": [
+      "Teams agreed to start speech and conversation collection alongside part-of-speech (PoS) and named entity recognition (NER) annotation.",
+      "The review called for language-level counts of both sentences and entities, with quality checks on entity labels."
+    ],
+    "actions": [
+      ["Transcription team", "Review missing PostEditMe features and demonstrate tag use.", "9 Oct"],
+      ["All institutes", "Confirm recording equipment and complete training.", "By month-end"],
+      ["Project teams", "Document requirements from at least two potential partners per team.", "Next review"]
+    ]
+  },
+  {
+    "date": "2026-09-16",
+    "title": "Model comparisons and review evidence",
+    "source": "Biweekly minutes · 16 Sep 2026 · pp. 5–9",
+    "points": [
+      "Teams agreed to compare COIL-D models with existing alternatives and document the results for project evaluation.",
+      "The review linked partner outreach to specific multilingual uses in government departments."
+    ],
+    "actions": [
+      ["Technical teams", "Consolidate model results and validated corpus totals by language.", ""],
+      ["Research teams", "Document contributions and evaluation methods in the paper.", ""],
+      ["Project leads", "Circulate the proposed annotation and recording costs for review.", ""]
+    ]
+  },
+  {
+    "date": "2026-09-02",
+    "title": "Partner outreach and the research paper",
+    "source": "Biweekly minutes · 2 Sep 2026 · pp. 4–9",
+    "points": [
+      "The consortium requested a shorter research draft with stronger analysis. Teams also reviewed PoS progress and the need for additional annotators.",
+      "Each team was asked to contact at least two potential users, preferably government departments, and record their needs."
+    ],
+    "actions": [
+      ["IIT Patna", "Prepare a revised draft of about eight pages.", ""],
+      ["Liaison & technical teams", "Track stakeholder feedback and follow-up.", "Weekly"],
+      ["Programme team", "Circulate proposed PoS tagging rates for approval.", ""]
+    ]
+  },
+  {
+    "date": "2026-08-12",
+    "title": "Two timelines for PoS tagging",
+    "source": "FY 2026–27 minutes · pp. 36–40",
+    "points": [
+      "The consortium set working dates for 5,000 tagged sentences per language. Teams with automatic taggers aimed for the end of August. Teams working manually aimed for 15 September.",
+      "Even with automatic tagging, difficult sentences needed manual correction. The paper draft now placed detailed evaluation tables and guidelines in the appendix."
+    ],
+    "actions": [
+      ["Programme team", "Circulate the two timelines and follow up on the Dogri parser in PostEditMe.", ""],
+      ["Language teams", "Report technical issues that could affect the working dates.", ""]
+    ]
+  },
+  {
+    "date": "2026-07-29",
+    "title": "Recording trials and publication plans",
+    "source": "FY 2026–27 minutes · pp. 32–35",
+    "points": [
+      "The consortium prioritised the original September deliverables and proposed recording existing translated sentences for ASR and TTS.",
+      "The research team planned a WMT submission and a preprint."
+    ],
+    "actions": [
+      ["IIT Delhi", "Finalise disfluency guidelines for conversation transcription.", ""],
+      ["Institute leads", "Test the recording tool and share feedback.", "Within a week"],
+      ["IIT Patna", "Continue live interviews as an additional speech dataset.", ""]
+    ]
+  },
+  {
+    "date": "2026-07-15",
+    "title": "Human evaluation and disfluency tags",
+    "source": "FY 2026–27 minutes · pp. 26–31",
+    "points": [
+      "IIIT Delhi, IIT Guwahati, IGDTUW and IIT Patna reported completing human evaluation. About 1,000 Kashmiri sentences remained at IIT Delhi.",
+      "The team considered splitting the 28-page manuscript into a resource paper and a technical paper."
+    ],
+    "actions": [
+      ["IIT Delhi", "Complete the Kashmiri evaluation.", "8–10 days"],
+      ["Language teams", "Test the effort required to annotate disfluencies and refine the tags.", "Next language meeting"],
+      ["IIT Patna", "Upload 1,500 annotated DD News sentences.", "Friday morning"]
+    ]
+  },
+  {
+    "date": "2026-07-01",
+    "title": "Human scoring and paragraph data",
+    "source": "FY 2026–27 minutes · pp. 23–25",
+    "points": [
+      "Reviewers will continue scoring on a 1–5 scale while the language teams align their comments for error analysis.",
+      "IGDTUW had 306 agriculture paragraphs ready for PostEditMe. Teams also discussed collecting original target-language material for translation into Hindi."
+    ],
+    "actions": [
+      ["IIT Delhi", "Share the scoring rubric as the starting point for common guidance.", ""],
+      ["Language teams", "Agree on consistent evaluation remarks.", "Next language meeting"]
+    ]
+  },
+  {
+    "date": "2026-06-17",
+    "title": "Duplicate checks before upload",
+    "source": "FY 2026–27 minutes · pp. 20–22",
+    "points": [
+      "Teams identified duplicate sentences in several domains, including 2,000 occurrences in the governance corpus. The consortium requested automatic checks before upload.",
+      "The review also covered original target-language data and common rules for dividing conversations into utterances."
+    ],
+    "actions": [
+      ["Technical team", "Check for duplicate and single-word sentences before uploading to Hugging Face.", ""],
+      ["All institutes", "Remove duplicates and collect replacement material.", ""],
+      ["Conversation team", "Review the draft segmentation rules with technical staff.", "Following week"]
+    ]
+  },
+  {
+    "date": "2026-06-03",
+    "title": "Governance paragraphs and speaker labels",
+    "source": "FY 2026–27 minutes · pp. 16–19",
+    "points": [
+      "Teams resolved small discrepancies in PostEditMe counts. IIT Delhi validated 200 governance paragraphs and sent 100 to PostEditMe.",
+      "IIT Delhi manually checked timestamps for a seven-minute conversation. Translation depended on support for speaker information."
+    ],
+    "actions": [
+      ["IIT Delhi", "Correct sentence counts and upload raw and validated files to Hugging Face.", ""],
+      ["All institutes", "Check the signed expenditure and utilisation documents against the shared templates.", ""]
+    ]
+  },
+  {
+    "date": "2026-05-13",
+    "title": "Repository counts and language targets",
+    "source": "FY 2026–27 minutes · pp. 12–14",
+    "points": [
+      "IIT Delhi and IIT Guwahati were investigating differences in the data retrieved from Hugging Face. IIT Delhi reported that healthcare remained the outstanding domain.",
+      "Teams reserved annotation questions for a dedicated discussion."
+    ],
+    "actions": [
+      ["Data teams", "Reconcile repository figures and complete the consolidated monolingual table.", "Before next review"],
+      ["Institute leads", "Submit outstanding signed utilisation and expenditure documents.", ""]
+    ]
+  },
+  {
+    "date": "2026-04-22",
+    "title": "Paragraph length and OCR quality",
+    "source": "FY 2026–27 minutes · pp. 7–10",
+    "points": [
+      "The team presented 541 Hindi paragraphs extracted by optical character recognition (OCR). Translation required an agreed length range and manual checks for recognition errors.",
+      "Teams selected governance bills and amendments as paragraph sources and agreed to obtain permissions before extracting video data."
+    ],
+    "actions": [
+      ["Language teams", "Review paragraph lengths and check extracted text before submission.", ""],
+      ["Conversation team", "Add candidate videos to the shared list for review.", ""]
+    ]
+  },
+  {
+    "date": "2026-04-08",
+    "title": "Video sources and data synchronisation",
+    "source": "FY 2026–27 minutes · pp. 3–6",
+    "points": [
+      "Reported data and Hugging Face uploads still differed, particularly for IIIT Delhi. Teams agreed to reconcile the two records.",
+      "The proposed video workflow combined automatic transcription in PostEditMe with manual editing."
+    ],
+    "actions": [
+      ["Data teams", "Log video sources and request permission to use them.", ""],
+      ["Research team", "Prepare a technical paper draft and meet weekly to review progress.", "Within a month"]
+    ]
+  },
+  {
+    "date": "2026-03-25",
+    "title": "Project extension and data quality",
+    "source": "FY 2025–26 minutes · pp. 111–113",
+    "points": [
+      "The minutes record a one-year extension, with more work on weather and judiciary applications. The review prioritised translation quality and additional validators, especially for Telugu."
+    ],
+    "actions": [
+      ["IIT Guwahati", "Upload collected data to Hugging Face.", "End of week"],
+      ["Data teams", "Organise Hindi and English weather sources and resolve portal synchronisation issues.", ""]
+    ]
+  },
+  {
+    "date": "2026-03-11",
+    "title": "Publishing a subset of the corpus",
+    "source": "FY 2025–26 minutes · pp. 107–110",
+    "points": [
+      "The consortium reviewed the route from Hugging Face to the central AI course repository. It requested an initial transfer of 20–30% of prepared data."
+    ],
+    "actions": [
+      ["Data team", "List dataset sizes and folders by language and confirm the initial upload.", ""],
+      ["Technical team", "Document the upload process and check repository access settings.", ""]
+    ]
+  },
+  {
+    "date": "2026-02-11",
+    "title": "Healthcare review and climate data",
+    "source": "FY 2025–26 minutes · pp. 102–105",
+    "points": [
+      "MIT Manipal reported 38,009 Telugu, 42,004 Malayalam and 40,867 Kannada translations against a target of 60,000 per pair. Validation lagged behind translation.",
+      "Teams discussed the healthcare data issue at IIIT Delhi and called for more monolingual climate sources."
+    ],
+    "actions": [
+      ["Data teams", "Recheck the IIIT Delhi healthcare issue and report the result.", "Within two days"],
+      ["Language teams", "Update the repository and recruit more Malayalam translators and validators.", ""]
+    ]
+  },
+  {
+    "date": "2026-01-28",
+    "title": "Translation quality workshop",
+    "source": "FY 2025–26 minutes · pp. 98–101",
+    "points": [
+      "The consortium prepared for the IIT Delhi workshop and a session on Multidimensional Quality Metrics (MQM). It also reviewed expenditure, dataset uploads and benchmark readiness."
+    ],
+    "actions": [
+      ["Organisers", "Circulate the MQM agenda and participant template.", ""],
+      ["Institutes", "Prepare presentations and reconcile reported figures with Hugging Face.", ""]
+    ]
+  },
+  {
+    "date": "2026-01-07",
+    "title": "Hindi benchmark candidates",
+    "source": "FY 2025–26 minutes · pp. 95–97",
+    "points": [
+      "Teams agreed to screen Hindi benchmark candidates for quality, coverage across domains, duplicates and overlap with training data. Repository work continued on OCR errors and consistent metadata."
+    ],
+    "actions": [
+      ["All institutes", "Nominate candidate datasets and compare reported counts with uploads.", "Before next review"],
+      ["Benchmark team", "Circulate the final selection criteria.", ""]
+    ]
+  },
+  {
+    "date": "2025-12-17",
+    "title": "Benchmark selection and review",
+    "source": "FY 2025–26 minutes · pp. 92–94",
+    "points": [
+      "The consortium requested a structured review of Hindi benchmark examples for representativeness and annotation bias. Data teams continued correcting encoding, OCR and formatting errors."
+    ],
+    "actions": [
+      ["Benchmark team", "Share selection criteria and the review process.", ""],
+      ["Data teams", "Submit candidate monolingual data and finish cleaning the Hindi repository.", ""]
+    ]
+  },
+  {
+    "date": "2025-12-03",
+    "title": "Checks before public release",
+    "source": "FY 2025–26 minutes · pp. 89–91",
+    "points": [
+      "Teams agreed to publish only validated, quality-checked datasets. Cleaning the monolingual collection included removing duplicates, noisy OCR output and encoding errors."
+    ],
+    "actions": [
+      ["Institutes", "Report outstanding validation work and plans to clear it.", ""],
+      ["Benchmark team", "Present the evaluation protocol.", "Next review"]
+    ]
+  },
+  {
+    "date": "2025-11-19",
+    "title": "Dataset documentation and evaluation",
+    "source": "FY 2025–26 minutes · pp. 85–88",
+    "points": [
+      "The consortium called for consistent naming, metadata and version records on parallel corpus uploads. Teams agreed to keep benchmark examples separate from training material."
+    ],
+    "actions": [
+      ["Institute teams", "Prepare structured presentations for the IIT Patna workshop.", ""],
+      ["Technical teams", "Share evaluation metrics and a TTS leaderboard timeline.", ""]
+    ]
+  },
+  {
+    "date": "2025-11-05",
+    "title": "Reconciling corpus counts",
+    "source": "FY 2025–26 minutes · pp. 82–84",
+    "points": [
+      "Teams traced discrepancies to different ways of counting raw, validated and annotated sentences. They agreed to use final validated datasets for official totals."
+    ],
+    "actions": [
+      ["All institutes", "Match uploaded and reported counts.", "Before next review"],
+      ["Data teams", "Update the biweekly sheet immediately after each upload.", ""]
+    ]
+  },
+  {
+    "date": "2025-10-22",
+    "title": "Technical reports and Konkani review",
+    "source": "FY 2025–26 minutes · pp. 78–81",
+    "points": [
+      "Institutes reviewed signatures and outstanding technical and financial reports. The team discussed engaging more translators to reduce the backlog."
+    ],
+    "actions": [
+      ["IIIT Delhi", "Begin reviewing Konkani tourism data and aim for 800 translated sentences per day.", "This week"],
+      ["Institutes", "Submit signed reports and upload copies to the shared folder.", ""]
+    ]
+  },
+  {
+    "date": "2025-10-08",
+    "title": "Conversation data for speech models",
+    "source": "FY 2025–26 minutes · pp. 74–77",
+    "points": [
+      "The consortium reviewed how to use Hindi conversations for ASR and TTS and requested a deployment timetable for both leaderboards."
+    ],
+    "actions": [
+      ["Data team", "Define how the project will use Hindi conversational data.", ""],
+      ["Technical team", "Present the leaderboard deployment plan.", "Next review"],
+      ["Language teams", "Revise and circulate the guidelines after feedback.", ""]
+    ]
+  },
+  {
+    "date": "2025-09-15",
+    "title": "Matching translations to source text",
+    "source": "FY 2025–26 minutes · pp. 69–73",
+    "points": [
+      "IIT Patna reported about 129,000 sentences developed and 105,000 validated. The team had completed governance annotation and shifted effort to cleaning NCERT material."
+    ],
+    "actions": [
+      ["IIT Patna", "Upload cleaned NCERT mathematics data when PostEditMe is available.", ""],
+      ["IIIT Delhi", "Automate the matching of translations to source sentences.", ""],
+      ["IIT Guwahati", "Upload validated Manipuri climate sentences to Hugging Face.", ""]
+    ]
+  },
+  {
+    "date": "2025-09-01",
+    "title": "Sentence IDs and source validation",
+    "source": "FY 2025–26 minutes · pp. 63–68",
+    "points": [
+      "IIT Delhi reported validating 1,100 sentences from the Parliamentary Affairs annual report. Teams discussed checking sources before translation and keeping identifiers stable through review."
+    ],
+    "actions": [
+      ["Technical team", "Preserve unique sentence IDs through translation and validation.", ""],
+      ["IIT Delhi", "Resolve mixed sentences in governance data.", ""],
+      ["IIT Guwahati", "Start Nepali annotation and report issues.", ""]
+    ]
+  },
+  {
+    "date": "2025-08-18",
+    "title": "Preparing for annotation",
+    "source": "FY 2025–26 minutes · pp. 56–62",
+    "points": [
+      "IIT Patna reported 6,000 cleaned sentences and 600 governance sentences extracted. Teams prepared for a hands-on annotation session and discussed ASR and TTS leaderboard integration."
+    ],
+    "actions": [
+      ["Annotation teams", "Tokenise the text and review the shared guidelines.", "Before the session"],
+      ["All institutes", "File permissions and policy documents for each source.", ""]
+    ]
+  },
+  {
+    "date": "2025-08-04",
+    "title": "540,000 parallel sentences",
+    "source": "FY 2025–26 minutes · pp. 49–55",
+    "points": [
+      "Teams reported about 540,000 parallel sentences across the consortium. IIT Patna contributed 129,038, including 50,000 in Maithili.",
+      "The review called for documented source permissions and a start to part-of-speech and named entity tagging."
+    ],
+    "actions": [
+      ["All institutes", "Close gaps against translation targets.", "By 18 Aug"],
+      ["Language teams", "Begin annotation after the guidelines presentation.", ""]
+    ]
+  },
+  {
+    "date": "2025-07-23",
+    "title": "History translations and source errors",
+    "source": "FY 2025–26 minutes · pp. 42–48",
+    "points": [
+      "IIT Patna reported 128,734 sentences completed and validated. The team had resolved the Odia judiciary issues and cleaned 1,100 economics sentences, but errors in history material were delaying validation."
+    ],
+    "actions": [
+      ["IIT Patna", "Improve source cleaning before validation.", ""],
+      ["IIIT Delhi", "Follow up on recruiting Sindhi translators.", ""],
+      ["MIT Manipal", "Check subdomains for judiciary and science data.", ""]
+    ],
+    "note": "Date discrepancy. The annual compilation lists 23 July. The standalone minutes list 21 July with the same figures and discussion. The archive counts them once."
+  },
+  {
+    "date": "2025-07-07",
+    "title": "Santali and Bodo translation capacity",
+    "source": "FY 2025–26 minutes · pp. 36–41",
+    "points": [
+      "IIT Guwahati reported reaching its quarterly Assamese, Manipuri and Nepali targets. Limited translator availability delayed Bodo and Hindi–Santali work."
+    ],
+    "actions": [
+      ["IIT Patna", "Recruit more Santali translators and increase validation capacity.", ""],
+      ["IIT Delhi", "Follow up on collaboration for Kashmiri translation.", ""],
+      ["Programme team", "Circulate the tourism data permission request.", "Following week"]
+    ]
+  },
+  {
+    "date": "2025-06-23",
+    "title": "Collecting monolingual totals",
+    "source": "FY 2025–26 minutes · pp. 31–35",
+    "points": [
+      "The review questioned whether reported collection totals covered all institutes and requested a single record of monolingual data across the consortium."
+    ],
+    "actions": [
+      ["Coordination team", "Create a shared sheet and collect totals from every institute.", ""],
+      ["IIT Delhi", "Finish remaining Kashmiri and Gujarati translations.", "End of June"],
+      ["IGDTUW", "Follow up on tourism data permissions.", ""]
+    ]
+  },
+  {
+    "date": "2025-06-09",
+    "title": "Common guidelines and NCERT sources",
+    "source": "FY 2025–26 minutes · pp. 25–30",
+    "points": [
+      "The team began extracting NCERT textbook material with OCR. The review also recorded the first 200 Hindi–Bodo sentences."
+    ],
+    "actions": [
+      ["Language team", "Combine language-specific guidelines in one document for feedback.", ""],
+      ["Coordination team", "Follow up with IIT Delhi on sharing conversation data.", ""]
+    ]
+  },
+  {
+    "date": "2025-05-26",
+    "title": "Language targets and quarterly plans",
+    "source": "FY 2025–26 minutes · pp. 20–24",
+    "points": [
+      "IIT Guwahati reported 21,000 Assamese and 23,493 Manipuri sentences completed. IGDTUW discussed how to engage translators for Dogri and Punjabi."
+    ],
+    "actions": [
+      ["Programme team", "Show targets for each pair alongside results and circulate the quarterly work plan.", ""],
+      ["Language leads", "Finalise the guidelines and schedule a review.", ""]
+    ]
+  },
+  {
+    "date": "2025-05-12",
+    "title": "Validation and guidelines workshop",
+    "source": "FY 2025–26 minutes · pp. 14–19",
+    "points": [
+      "Teams reviewed gaps between languages with different levels of digital resources. They agreed to flag recruitment and validation problems early and plan an in-person guidelines workshop."
+    ],
+    "actions": [
+      ["All institutes", "Report blockers early and submit outstanding documentation.", ""],
+      ["Organisers", "Set a date for the guidelines workshop.", ""]
+    ]
+  },
+  {
+    "date": "2025-04-28",
+    "title": "Recruitment and reporting gaps",
+    "source": "FY 2025–26 minutes · pp. 8–13",
+    "points": [
+      "The consortium reviewed translation delays and highlighted the lack of Bodo progress. It asked institutes to document obstacles and make repository reporting a regular agenda item."
+    ],
+    "actions": [
+      ["Institute teams", "Update progress and financial documents and explain the Bodo delays.", "Before 12 May"],
+      ["Language leads", "Increase recruitment for language pairs behind target.", ""]
+    ]
+  },
+  {
+    "date": "2025-04-14",
+    "title": "Shared permissions and progress reports",
+    "source": "FY 2025–26 minutes · pp. 3–7",
+    "points": [
+      "The consortium reviewed translation and validation across institutes and asked teams to show projected targets in the progress sheet. Members agreed to collect permission letters centrally."
+    ],
+    "actions": [
+      ["Coordination team", "Set up a shared folder for permission letters and collect institutional reports.", ""],
+      ["Programme team", "Add projected targets to the reporting sheet.", ""],
+      ["Project leadership", "Seek help from MeitY with departmental permissions.", ""]
+    ]
+  },
+  {
+    "date": "2025-01-20",
+    "title": "Source records and sentence length",
+    "source": "COIL-D meeting minutes · 20 Jan 2025",
+    "points": [
+      "Teams agreed to record each sentence with its source link, domain, subdomain and copyright information. The judiciary collection will keep sentences of 6–50 words."
+    ],
+    "actions": [
+      ["Project team", "Adapt the parallel corpus and speech recognition guidelines for COIL-D.", "Before next review"],
+      ["Data teams", "Check rights information for all sources.", ""]
+    ]
+  },
+  {
+    "date": "2024-12-23",
+    "title": "First COIL-D workshop",
+    "source": "First COIL-D workshop · 23–24 Dec 2024 · pp. 1–4",
+    "endDate": "2024-12-24",
+    "points": [
+      "The two-day workshop covered internal validation, data cleaning, permissions and regional diversity. The teams chose Hindi and Tamil as source languages.",
+      "Institutes divided responsibility for finding sources, collecting text and checking each domain."
+    ],
+    "actions": [
+      ["IIT Patna", "Prepare education and judiciary sources.", ""],
+      ["IIT Delhi", "Develop conversational data guidelines and work on administrative sources.", ""],
+      ["IIT Guwahati", "Explore working with startups for Nepali, Manipuri and Bodo.", ""]
+    ]
+  },
+  {
+    "date": "2024-11-11",
+    "title": "NCERT text and annotation tools",
+    "source": "Consortium agenda and minutes · 2024 · pp. 7–9",
+    "points": [
+      "IIT Delhi and IIT Patna flagged errors in NCERT samples. Automated checks made little difference, so the text needed manual correction."
+    ],
+    "actions": [
+      ["Technical team", "Demonstrate the annotation tool and discuss sample errors.", "22 Nov"],
+      ["Conversation team", "Draft guidance for collecting conversations by domain.", ""]
+    ]
+  },
+  {
+    "date": "2024-10-28",
+    "title": "Permissions for news sources",
+    "source": "Consortium agenda and minutes · 2024 · pp. 2–7",
+    "points": [
+      "The consortium discussed obtaining Hindi and Tamil news material, including how to document permission and what participating publishers could receive in return."
+    ],
+    "actions": [
+      ["IIT Patna", "Share the proposed terms with interested news organisations.", ""],
+      ["All institutes", "Identify publishers willing to supply material with permission.", ""]
+    ]
+  },
+  {
+    "date": "2024-09-04",
+    "title": "Hindi and Tamil source selection",
+    "source": "Consortium agenda and minutes · 2024 · pp. 1–2",
+    "points": [
+      "The initial plan allocated 30% of the data to education, 20% to governance and policy and 50% to other domains. Conversation data would span domains.",
+      "Suggested sources included news, interviews, government releases, parliamentary proceedings and educational material."
+    ],
+    "actions": [
+      ["Consortium teams", "Identify original Hindi and Tamil text and check how to obtain permission for its use.", ""]
+    ]
+  }
+]
