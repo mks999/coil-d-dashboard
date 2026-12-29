@@ -242,9 +242,9 @@ async function download(gid) {
   }
 }
 
-export async function refreshSheet(outFile, csvDir) {
+export async function refreshSheet(outFile, csvDir,
+  warn = message => console.warn('::warning::Progress sheet ' + message)) {
   const csvs = {};
-  const warn = message => console.warn('::warning::Progress sheet ' + message);
   const old = existsSync(outFile) ? JSON.parse(readFileSync(outFile, 'utf8')) : null;
   await Promise.all(Object.entries(TABS).map(async ([name, gid]) => {
     try {

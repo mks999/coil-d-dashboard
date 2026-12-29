@@ -48,7 +48,10 @@ test('all five tabs update independently and a repeated read preserves the saved
   assert.equal(current().reports[1].pairs.length,2);
   const before = readFileSync(out,'utf8');
   for (const k of Object.keys(TABS)) put(k,'<html>Login</html>');
-  await assert.rejects(refreshSheet(out,dir),/No usable tabs/);
+  // Collect these expected warnings so GitHub does not show them as problems with the live sheet.
+  const warnings = [];
+  await assert.rejects(refreshSheet(out,dir,message => warnings.push(message)),/No usable tabs/);
+  assert.deepEqual(warnings.sort(),Object.keys(TABS).map(k => k + ' - Missing CSV. Keeping previous values.').sort());
   assert.equal(readFileSync(out,'utf8'),before);
 });
 
